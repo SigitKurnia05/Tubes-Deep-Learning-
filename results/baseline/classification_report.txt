@@ -1,0 +1,23 @@
+[terbaik_val] test acc 95.98% | macro-F1 95.38% | weighted-F1 95.98%
+[epoch_terakhir] test acc 95.50% | macro-F1 94.53% | weighted-F1 95.50%
+
+                  precision    recall  f1-score   support
+
+Banded Chlorosis     0.8250    0.9296    0.8742        71
+      Brown Rust     0.9786    0.9104    0.9433       201
+      Brown Spot     0.9763    0.9792    0.9777       336
+      Dried leaf     1.0000    0.9754    0.9876       122
+    Grassy shoot     1.0000    1.0000    1.0000        52
+         Healthy     0.9455    0.9858    0.9652       211
+    Pokkah Boeng     0.9333    1.0000    0.9655        28
+        Sett Rot     1.0000    1.0000    1.0000        98
+            Smut     0.8627    0.9362    0.8980        47
+   Viral Disease     0.9484    0.8698    0.9074       169
+     Yellow Leaf     0.9646    0.9820    0.9732       333
+
+        accuracy                         0.9598      1668
+       macro avg     0.9486    0.9608    0.9538      1668
+    weighted avg     0.9610    0.9598    0.9598      1668
+
+Akurasi test 95.98% vs paper 96.45% -> capaian 99.52% => TERCAPAI (>=95%)
+Ambang 'Tercapai' = 91.63% | ambang 'Mendekati' = 86.81%

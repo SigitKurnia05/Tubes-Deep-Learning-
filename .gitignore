@@ -1,0 +1,130 @@
+﻿# =====================================================================
+# .gitignore Tubes Deep Learning (NeuroTom)
+# Prinsip: yang DIIZINKAN = kode, notebook, hasil ringkas (json/csv/png/txt),
+# laporan, dokumentasi. Yang DITAHAN = data besar, bobot model, rahasia,
+# berkas hak cipta pihak lain, dan sampah lokal.
+# =====================================================================
+
+# ---------------------------------------------------------------------
+# 1. RAHASIA dan konfigurasi lokal (JANGAN PERNAH masuk repo)
+# ---------------------------------------------------------------------
+.env
+.env.*
+*.key
+*.pem
+secrets.*
+credentials*.json
+token*.json
+kaggle.json
+.huggingface/
+hf_token*
+.claude/
+settings.local.json
+
+# ---------------------------------------------------------------------
+# 2. DATA (besar; unduh dari Mendeley Data, lihat data/README.md)
+#    Folder ada di repo lewat .gitkeep, isinya tidak.
+# ---------------------------------------------------------------------
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+# Folder kerja yang dibuat notebook bila dijalankan lokal (di root repo)
+/raw/
+/work/
+# Arsip dan berkas data mentah
+*.zip
+*.rar
+*.7z
+*.tar
+*.tar.gz
+*.tgz
+# Gambar dataset yang tak sengaja jatuh di luar data/
+data/**/*.jpg
+data/**/*.jpeg
+data/**/*.png
+
+# ---------------------------------------------------------------------
+# 3. BOBOT MODEL dan checkpoint (besar)
+#    best.pt baseline (17,7 MB) sengaja ditahan. Bila tim memutuskan boleh
+#    di-push, hapus tanda # pada baris pengecualian di bawah.
+# ---------------------------------------------------------------------
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.onnx
+*.h5
+*.keras
+*.npy
+*.npz
+# !results/baseline/best.pt
+
+# ---------------------------------------------------------------------
+# 4. BERKAS HAK CIPTA pihak lain (jangan dipublikasikan)
+# ---------------------------------------------------------------------
+# PDF paper Springer dan literatur lain
+paper/*.pdf
+paper/*.PDF
+# Template Word milik ITB (disimpan lokal sebagai acuan format)
+report/IEEE-Paper-Template-Stima-2026.doc
+report/*.dot
+report/*.dotx
+
+# ---------------------------------------------------------------------
+# 5. LOG eksperimen dan keluaran besar yang bisa dibuat ulang
+# ---------------------------------------------------------------------
+wandb/
+runs/
+lightning_logs/
+tensorboard/
+mlruns/
+*.tfevents*
+
+# ---------------------------------------------------------------------
+# 6. Berkas bantu LaTeX (PDF akhir laporan TETAP boleh)
+# ---------------------------------------------------------------------
+*.aux
+*.log
+*.out
+*.bbl
+*.blg
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.toc
+*.lof
+*.lot
+_minted*/
+
+# ---------------------------------------------------------------------
+# 7. Python / Jupyter
+# ---------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+
+# ---------------------------------------------------------------------
+# 8. Sistem operasi dan editor
+# ---------------------------------------------------------------------
+.DS_Store
+Thumbs.db
+desktop.ini
+# Berkas kunci/sementara Office
+~$*
+*.tmp
+.vscode/
+.idea/
+
+# ---------------------------------------------------------------------
+# DIIZINKAN (tidak perlu ditulis, hanya pengingat):
+#   README.md, PAPER_TO_CODE.md, LICENSE, requirements*.txt
+#   notebooks/*.ipynb, src/**, configs/**
+#   results/**/*.json|csv|txt|png (hasil ringkas, bukan bobot)
+#   report/laporan.tex, report/laporan.pdf, report/figures/**
+#   docs/slides/**, docs/video/** (tautan), paper/README.md
+# ---------------------------------------------------------------------

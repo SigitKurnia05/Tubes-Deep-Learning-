@@ -1,0 +1,175 @@
+% Laporan Tugas Besar Pembelajaran Mendalam (IF25-40401)
+% Format mengikuti IEEE-Paper-Template-Stima-2026.doc (ITB), dibuat ulang dalam LaTeX (IEEEtran, A4, dua kolom).
+% Sumber template dan daftar penyesuaian: lihat report/README.md.
+\documentclass[conference,a4paper]{IEEEtran}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{url}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+
+% Penanda bagian yang harus diisi anggota (hapus sebelum dikumpulkan)
+\newcommand{\isi}[1]{\textbf{\textcolor{red}{[ISI: #1]}}}
+
+% Footer seperti template ("Makalah IF2211 Strategi Algoritma, Semester II Tahun 2025/2026")
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\cfoot{\footnotesize Makalah IF25-40401 Pembelajaran Mendalam, Semester Ganjil Tahun 2026/2027}
+
+\begin{document}
+
+\title{Reimplementasi MobileViT-v2 untuk Klasifikasi Penyakit Daun Tebu pada Dataset Gabungan Tiga Sumber dan Eksperimen Peningkatan Kinerja}
+
+\author{
+\IEEEauthorblockN{
+Muhammad Fadhilah Akbar - 123140003,
+Muhammad Romadhon Santoso - 123140031,\\
+Sigit Kurnia Hartawan - 123140033,
+Muhammad Fajri Firdaus - 123140050}
+\IEEEauthorblockA{Kelas RA, Kelompok NeuroTom\\
+Program Studi Teknik Informatika\\
+Fakultas Teknologi Industri\\
+Institut Teknologi Sumatera\\
+E-mail: \isi{alamat e-mail anggota}}
+}
+
+\maketitle
+\thispagestyle{fancy}
+
+\begin{abstract}
+Makalah ini mereproduksi penelitian Franco-Hern\'andez dkk. yang mengklasifikasikan 11 kelas penyakit daun tebu memakai MobileViT-v2-100 pada tiga dataset publik yang digabung menjadi 11.120 gambar. Makalah rujukan melaporkan akurasi uji 96,45 persen. Reimplementasi kami dengan PyTorch dan timm pada satu seed memperoleh akurasi uji 95,98 persen dan macro-F1 95,38 persen, atau 99,52 persen dari angka makalah rujukan. Selain itu kami menguji empat eksperimen tambahan, yaitu fungsi loss, hyperparameter, sampling data, dan augmentasi online. \isi{ringkas hasil E1 sampai E4 dalam satu atau dua kalimat setelah eksperimen selesai}.
+\end{abstract}
+
+\begin{IEEEkeywords}
+penyakit daun tebu, MobileViT-v2, transfer learning, reproduksi makalah
+\end{IEEEkeywords}
+
+\section{Pendahuluan}
+Penyakit daun menurunkan hasil tebu, sedangkan diagnosis manual lambat dan bergantung pada keahlian. Makalah rujukan \cite{paper} membandingkan sepuluh arsitektur dan melaporkan bahwa MobileViT-v2-100 \cite{mobilevitv2} paling akurat pada 11 kelas. Tujuan kami adalah (1) mereproduksi hasil tersebut dan menilai apakah capaiannya mendekati angka makalah, serta (2) mencoba empat eksperimen tambahan yang mungkin meningkatkan kinerja. Kontribusi laporan ini adalah hasil reproduksi beserta analisis selisihnya, dan hasil eksperimen tambahan \isi{sebutkan kontribusi eksperimen setelah hasil ada}. Kode dan hasil tersedia di repositori proyek\footnote{\url{https://github.com/SigitKurnia05/Tubes-Deep-Learning-}}.
+
+\section{Makalah Rujukan}
+Makalah \cite{paper} menggabungkan tiga dataset Mendeley Data \cite{d1,d2,d3} menjadi 11.120 gambar setelah membuang 110 gambar Pokkah Boeng yang salah label. Gambar diubah ke 256$\times$256 untuk MobileViT-v2, test set 15\% dipisah lebih dulu, augmentasi hanya diterapkan pada 85\% sisanya, lalu data dibagi 70/15/15. Model berbobot ImageNet dilatih dengan Adam \cite{adam}, batch 16, learning rate $10^{-3}$ selama 50 epoch lalu $10^{-4}$ selama 5 epoch. Angka target adalah akurasi uji 96,45\%, macro-F1 96,15\%, dan weighted-F1 96,46\% pada 1.663 gambar uji.
+
+\section{Metodologi Reimplementasi}
+\subsection{Data dan Pra-pemrosesan}
+Tiga dataset digabung ke 11 kelas. Jumlah per kelas cocok persis dengan Tabel 3 makalah rujukan (total 11.120). Pemetaan dataset ketiga (Mosaic menjadi Viral Disease, RedRot menjadi Brown Spot) kami simpulkan dari jumlah gambar tersebut karena tidak tertulis di teks makalah. Seratus sepuluh gambar pertama kelas Pokkah Boeng pada dataset utama dibuang menurut urutan nama berkas, karena makalah tidak menyebut berkas mana yang dibuang. Gambar diubah ke 256$\times$256 dengan \texttt{cv2.resize}. Test set (15\%, 1.668 gambar) dipisah lebih dulu secara stratified dengan seed 42, lalu sisanya dibagi menjadi train (7.784) dan validasi (1.668). Data latih diaugmentasi secara offline dengan empat transformasi, yaitu rotasi $\pm15^\circ$, equalisasi histogram pada kanal Y, noise Gaussian, dan filter varians lokal 3$\times$3, sehingga data latih menjadi 38.920 gambar. Validasi dan test tidak diaugmentasi.
+
+\subsection{Model}
+Kami memakai \texttt{mobilevitv2\_100.cvnets\_in1k} dari timm \cite{timm} dengan bobot ImageNet dan kepala klasifikasi 11 kelas (4,39 juta parameter). Piksel dinormalisasi ke $[0,1]$.
+
+\subsection{Pelatihan dan Protokol}
+Loss yang dipakai adalah cross-entropy, optimizer Adam dengan batch 16, learning rate $10^{-3}$ untuk 50 epoch dan $10^{-4}$ untuk 5 epoch (total 55 epoch), serta mixed precision pada GPU Colab T4. Checkpoint terbaik dipilih dari akurasi validasi, lalu dievaluasi sekali pada test set. Kami juga melaporkan hasil epoch terakhir. Seluruh eksperimen tambahan memakai split dan seed yang sama dengan baseline dan hanya mengubah satu komponen.
+
+\subsection{Eksperimen Tambahan}
+Tabel~\ref{tab:exp} merangkum empat eksperimen.
+
+\begin{table}[t]
+\caption{Eksperimen tambahan}
+\label{tab:exp}
+\centering
+\small
+\begin{tabular}{@{}p{0.6cm}p{1.9cm}p{4.8cm}@{}}
+\toprule
+ID & Kategori & Perubahan terhadap baseline \\
+\midrule
+E1 & Loss function & \isi{isi} \\
+E2 & Hyperparameter & \isi{isi} \\
+E3 & Sampling data & \isi{isi} \\
+E4 & Augmentasi online & \isi{isi} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Hasil dan Pembahasan}
+\subsection{Hasil Baseline}
+Tabel~\ref{tab:main} membandingkan hasil kami dengan makalah rujukan. Checkpoint terbaik berasal dari epoch 25 (akurasi validasi 96,70\%). Akurasi uji 95,98\% setara 99,52\% angka makalah, di atas ambang 95\% yang ditetapkan tugas (91,63\%). Fase learning rate $10^{-4}$ tidak menaikkan akurasi uji (95,50\% pada epoch 55). Gambar~\ref{fig:curve} menunjukkan kurva latih dan confusion matrix, dan Tabel~\ref{tab:class} memuat F1-score per kelas.
+
+\begin{table}[t]
+\caption{Hasil baseline dibanding makalah rujukan (test set)}
+\label{tab:main}
+\centering
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Metrik & Makalah & Kami (best-val) & Kami (epoch 55) \\
+\midrule
+Akurasi (\%) & 96,45 & 95,98 & 95,50 \\
+Macro-F1 (\%) & 96,15 & 95,38 & 94,53 \\
+Weighted-F1 (\%) & 96,46 & 95,98 & 95,50 \\
+Gambar uji & 1.663 & 1.668 & 1.668 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\caption{F1-score per kelas (\%), baseline kami dan Tabel 6 makalah rujukan}
+\label{tab:class}
+\centering
+\small
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Kelas & Kami & Makalah \\
+\midrule
+Smut & 89,80 & 96,84 \\
+Grassy shoot & 100 & 99,03 \\
+Viral Disease & 90,74 & 93,21 \\
+Yellow Leaf & 97,32 & 96,73 \\
+Brown Spot & 97,77 & 98,07 \\
+Banded Chlorosis & 87,42 & 83,78 \\
+Pokkah Boeng & 96,55 & 100 \\
+Sett Rot & 100 & 100 \\
+Brown Rust & 94,33 & 95,09 \\
+Dried leaf & 98,76 & 95,58 \\
+Healthy & 96,52 & 99,29 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/baseline_kurva_dan_confusion_matrix.png}
+\caption{Kurva loss dan akurasi per epoch serta confusion matrix ternormalisasi baseline pada test set}
+\label{fig:curve}
+\end{figure*}
+
+\subsection{Analisis Selisih terhadap Makalah Rujukan}
+Selisih akurasi 0,47 poin setara sekitar delapan gambar pada test set 1.668 gambar, sehingga masih dapat dijelaskan oleh pemilihan seed dan pembagian data. Kami tidak menjalankan seed lain, sehingga variasi antar-seed belum terukur. Kelas dengan selisih terbesar adalah Smut (F1 89,80 melawan 96,84) dan Pokkah Boeng (96,55 melawan 100). Keduanya berukuran kecil di test set (47 dan 28 gambar), sehingga F1-nya peka terhadap satu atau dua kesalahan. Dugaan kami, pemilihan 110 gambar Pokkah Boeng yang dibuang ikut berperan, tetapi hal ini belum kami uji. Perbedaan teknis lain yang dapat memengaruhi adalah resize offline, pemilihan checkpoint dari validasi, mixed precision pada GPU, dan jumlah gambar uji (1.668 melawan 1.663).
+
+\subsection{Hasil Eksperimen Tambahan}
+\isi{tabel akurasi, macro-F1, dan F1 kelas sasaran untuk baseline dan E1 sampai E4; hanya selisih di atas 0,5 poin yang disebut perbaikan}
+
+\subsection{Pembahasan Eksperimen}
+\isi{analisis tiap eksperimen: berhasil atau tidak, kelas mana yang berubah, dan penyebabnya; hasil negatif ditulis apa adanya}
+
+\section{Kesimpulan}
+Reimplementasi MobileViT-v2-100 mencapai akurasi uji 95,98\% pada satu seed, atau 99,52\% dari angka makalah rujukan, sehingga memenuhi ambang capaian. Hasil ini berasal dari satu seed dan belum diuji kestabilannya. \isi{kesimpulan eksperimen E1 sampai E4 dan saran lanjutan}
+
+\section*{Video Link at Youtube}
+\isi{tautan video YouTube, maksimal 15 menit}
+
+\section*{Acknowledgment}
+\isi{ucapan terima kasih, hapus bagian ini bila tidak ada}
+
+\begin{thebibliography}{00}
+\bibitem{paper} M. Franco-Hern\'andez, V. Mej\'ia-Dom\'inguez, and Y. Rodr\'iguez-Gallo, ``Benchmarking vision transformers and convolutional networks for sugarcane leaf disease classification on a consolidated multi-source dataset,'' \textit{Neural Comput.\ Appl.}, vol.~38, art.~782, 2026, doi: 10.1007/s00521-026-12536-8.
+\bibitem{mobilevitv2} S. Mehta and M. Rastegari, ``Separable self-attention for mobile vision transformers,'' \textit{Trans.\ Mach.\ Learn.\ Res.}, 2023.
+\bibitem{timm} R. Wightman, ``PyTorch Image Models,'' GitHub repository, 2019. [Online]. Available: \url{https://github.com/huggingface/pytorch-image-models}
+\bibitem{adam} D. P. Kingma and J. Ba, ``Adam: A method for stochastic optimization,'' in \textit{Proc.\ Int.\ Conf.\ Learn.\ Represent.\ (ICLR)}, 2015.
+\bibitem{d1} ``Sugarcane Leaf Image Dataset,'' Mendeley Data, V1. [Online]. Available: \url{https://data.mendeley.com/datasets/9twjtv92vk/1}
+\bibitem{d2} ``Sugarcane Disease Dataset,'' Mendeley Data, V1. [Online]. Available: \url{https://data.mendeley.com/datasets/7fbnxcbnhp/1}
+\bibitem{d3} ``Sugarcane Leaf Disease Dataset,'' Mendeley Data, V1. [Online]. Available: \url{https://data.mendeley.com/datasets/9424skmnrk/1}
+\end{thebibliography}
+
+\section*{Pernyataan}
+Dengan ini kami menyatakan bahwa makalah yang kami tulis ini adalah tulisan kami sendiri, bukan saduran, atau terjemahan dari makalah orang lain, dan bukan plagiasi.
+
+\medskip
+\noindent \isi{kota dan tanggal}\\[0.6cm]
+Ttd\\[0.8cm]
+{\footnotesize Muhammad Fadhilah Akbar (123140003); Muhammad Romadhon Santoso (123140031); Sigit Kurnia Hartawan (123140033); Muhammad Fajri Firdaus (123140050)}
+
+\end{document}
