@@ -12,7 +12,7 @@ Setiap anggota memegang satu eksperimen dengan aturan bersama:
 | E1 | Loss function | `E1/E1_loss_function_mobilevit_colab.ipynb` | `results/experiments/E1/` | Belum ada |
 | E2 | Hyperparameter | `E2/E2_hyperparameter_mobilevit_colab.ipynb` | `results/experiments/E2/` | Siap dijalankan |
 | E3 | Sampling data | `E3/E3_sampling_data_mobilevit_colab.ipynb` | `results/experiments/E3/` | Belum ada |
-| E4 | Augmentasi online | `E4/E4_augmentasi_online_mobilevit_colab.ipynb` | `results/experiments/E4/` | Belum ada |
+| E4 | Augmentasi online | `E4/E4_augmentasi_online_mobilevit_colab.ipynb` | `results/experiments/E4/` | Siap dijalankan |
 
 Setelah run Colab selesai, salin:
 - `hasil_*.json`, `history_*.csv`, `classification_report_*.txt` → `results/experiments/E{1..4}/`
