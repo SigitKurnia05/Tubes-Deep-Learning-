@@ -76,12 +76,12 @@
 
 | Ide | Dasar di paper | Hal. | Sel NB | `src/` | PIC |
 |---|---|---|---|---|---|
-| Penanganan ketidakseimbangan kelas (weighted loss, oversampling, focal loss) | Paper mengakui belum dilakukan dan menjadikannya future work | 19 | E1: 5b (bobot kelas) dan 8 (`CrossEntropyLoss(weight=w)`), `notebooks/experiments/E1/`; oversampling: E3 | | Muhammad Fadhilah Akbar (E1) |
+| Penanganan ketidakseimbangan kelas (weighted loss, oversampling, focal loss) | Paper mengakui belum dilakukan dan menjadikannya future work | 19 | E1: 5b (bobot kelas) dan 8 (`CrossEntropyLoss(weight=w)`), `notebooks/experiments/E1/`; focal loss: E1c, sel 5b (`FocalLoss`) dan 8; oversampling: E3 | | Muhammad Fadhilah Akbar (E1) |
 | Domain adaptation / peningkatan generalisasi lintas dataset | LODO hanya 40,87%, 67,74%, 74,82% | 14, 15, 19 | belum ada | | |
 | Perbaikan kelas lemah (Banded Chlorosis F1 83,78%, Viral Disease recall 89,88%) | Tabel 6 dan analisis kesalahan | 11, 12, 15 | belum ada | | |
 | Varian model (MobileViT-v2-200 sebagai pembanding) | Tabel 5: 95,91% | 11 | belum ada | | |
 
-Kategori eksperimen: E1 loss function, E2 hyperparameter, E3 sampling data, E4 augmentasi online. Penjelasan dan kolom isian ada di README (tabel Eksperimen tambahan). Status E1 (weighted CE, `notebooks/experiments/E1/`): sel 5b menghitung `w_c = (N / (K·n_c)) ** WEIGHT_POWER` dari data latih (Tabel 3 hal. 7 sebagai dasar ketimpangan), sel 8 memakainya di `CrossEntropyLoss` untuk latih (val/test tanpa bobot), sel 9b membandingkan dengan baseline per kelas. Hasil: p1.0 test 96,34%, p0.5 test 95,44%, keduanya tidak dapat diklaim sebagai perbaikan (lihat `results/experiments/E1/README.md`). Isi perubahan E2, E3, dan E4 ada di tabel README.
+Kategori eksperimen: E1 loss function, E2 hyperparameter, E3 sampling data, E4 augmentasi online. Penjelasan dan kolom isian ada di README (tabel Eksperimen tambahan). Status E1 (weighted CE, `notebooks/experiments/E1/`): sel 5b menghitung `w_c = (N / (K·n_c)) ** WEIGHT_POWER` dari data latih (Tabel 3 hal. 7 sebagai dasar ketimpangan), sel 8 memakainya di `CrossEntropyLoss` untuk latih (val/test tanpa bobot), sel 9b membandingkan dengan baseline per kelas. Pembanding terakhir E1c memakai `FocalLoss(gamma=2)` (sel 5b) sebagai pengganti CE saat latih (sel 8). Hasil: p1.0 test 96,34%, p0.5 test 95,44%, focal test 95,98%, ketiganya tidak dapat diklaim sebagai perbaikan (lihat `results/experiments/E1/README.md`). Isi perubahan E2, E3, dan E4 ada di tabel README.
 
 ### Lingkup 6: Protokol pengujian agar sebanding dengan paper
 
