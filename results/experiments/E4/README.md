@@ -9,6 +9,9 @@
 | `E4_geo_color` | `RandomResizedCrop(256, scale=(0.7, 1.0))`, `RandomHorizontalFlip(0.5)`, `RandomVerticalFlip(0.5)`, `ColorJitter(brightness=0.2, contrast=0.2, saturation=0.2, hue=0.02)` | Utama |
 | `E4_geo` | crop + flip saja | Ablasi (opsional) |
 | `E4_color` | ColorJitter saja | Ablasi (opsional) |
+| `all` | ketiga varian di atas, berurutan dalam satu kali Run all | Perbandingan antarvarian (mode `quick`) |
+
+- **Implementasi:** augmentasi dijalankan di GPU per gambar dalam batch (`GpuOnlineAug`, rumus warna identik dengan `torchvision`, crop memakai `roi_align`). Versi awal di CPU worker butuh 524 dtk/epoch (baseline 233) karena Colab hanya punya 2 vCPU. Hasil versi CPU itu (`impl = cpu_v0`, run quick `E4_geo_color`: best val 95,92%) tercatat di `E4_augmentasi_online_mobilevit_colab_quick.ipynb`.
 
 - **Alasan:** baseline overfit sejak awal (`val_loss` terendah di epoch 4, rasio val/train loss 7,09x di epoch 55) karena augmentasi offline hanya memberi 5 versi tetap per gambar. Data berasal dari 3 sumber dengan kamera dan cahaya berbeda (LODO paper 41-75%). Hue dibatasi ±0,02 karena warna adalah gejala penyakit. Penjelasan lengkap ada di sel pertama notebook.
 - **Yang dikunci sama dengan baseline:** `SEED = 42`, split 70/15/15 (val & test tidak diaugmentasi), `mobilevitv2_100.cvnets_in1k`, normalisasi `[0,1]`, Adam `1e-3 -> 1e-4`, batch 16, `CrossEntropyLoss()`.
