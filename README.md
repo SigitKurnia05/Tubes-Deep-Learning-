@@ -1,4 +1,4 @@
-﻿# Tubes Deep Learning: Reimplementasi Paper Klasifikasi Penyakit Daun Tebu
+# Tubes Deep Learning: Reimplementasi Paper Klasifikasi Penyakit Daun Tebu
 
 Tugas Besar **Pembelajaran Mendalam (IF25-40401)**, Teknik Informatika, Fakultas Teknologi Industri, Institut Teknologi Sumatera.
 
@@ -72,7 +72,7 @@ Aturan bersama:
 | ID | Kategori | Apa maksudnya | Yang dilakukan paper | Perubahan kami | Alasan / hipotesis | PIC | Hasil |
 |----|----------|---------------|----------------------|----------------|--------------------|-----|-------|
 | E1 | **Loss function** | Fungsi yang mengukur seberapa salah prediksi model. Model belajar dengan memperkecil nilainya. Mengubahnya mengubah **kesalahan mana yang dihukum lebih berat** (misalnya kesalahan pada kelas yang jarang). | `CrossEntropyLoss` biasa, semua kelas diperlakukan sama (hal. 9) | (isi) | (isi) | (isi) | (isi) |
-| E2 | **Hyperparameter** | Pengaturan pelatihan yang ditentukan manusia, bukan dipelajari model: jenis optimizer, learning rate, jadwal learning rate, batch size, weight decay. Mengubahnya mengubah **cara dan kecepatan model belajar**. | Adam, LR 1e-3 selama 50 epoch lalu 1e-4 selama 5 epoch, batch 16 (Tabel 4, hal. 10) | (isi) | (isi) | (isi) | (isi) |
+| E2 | **Hyperparameter** | Pengaturan pelatihan yang ditentukan manusia, bukan dipelajari model: jenis optimizer, learning rate, jadwal learning rate, batch size, weight decay. Mengubahnya mengubah **cara dan kecepatan model belajar**. | Adam, LR 1e-3 selama 50 epoch lalu 1e-4 selama 5 epoch, batch 16 (Tabel 4, hal. 10) | `AdamW` (`lr=3e-4`, `wd=1e-2` khusus bobot ≥2D; bias/norm=0) + Linear Warmup 3 epoch (`3e-5`→`3e-4`) + `CosineAnnealingLR` (`3e-4`→`1e-6`) + Early Stopping (`monitor=val_acc`, `patience=15`, `min_epoch=25`, maks. 55 ep) | Baseline mengalami overfitting dini (`val_loss` min 0,0974 di ep 4 lalu naik ke 0,1472; rasio `val/train` 7,09x), `val_acc` berosilasi (`std 0,40%`), dan drop LR ep 51 telat (test acc ep 55 turun ke 95,50%). Hipotesis: `AdamW` + warmup + cosine + early stopping menekan overfitting, menstabilkan validasi, dan meningkatkan test acc/macro-F1 | Sigit Kurnia Hartawan | Test acc **95,80%** (−0,18 poin vs baseline; ep terakhir 95,80% vs 95,50%), macro-F1 **95,18%** (−0,20 poin), val acc puncak **97,06%** (ep 26, min `val_loss` 0,0868), stop ep 41 (hemat 24,6% waktu). Pokkah Boeng +1,70 (98,25%), Brown Rust +0,57 (94,90%), namun Banded Chlorosis −2,42 (85,00%) & Viral Disease −1,25 (89,49%). Selisih <0,5 poin (setara baseline) |
 | E3 | **Sampling data** | Cara memilih gambar yang masuk ke tiap batch saat pelatihan. Mengubahnya mengubah **seberapa sering tiap kelas muncul**, tanpa membuat gambar baru. | Batch diacak biasa, tanpa sampler khusus (jumlah per kelas timpang, Tabel 3 hal. 7) | (isi) | (isi) | (isi) | (isi) |
 | E4 | **Augmentasi online** | Perubahan tampilan gambar (misalnya warna, arah) yang dilakukan **saat pelatihan**, sehingga setiap epoch gambar yang sama tampil sedikit berbeda. Berbeda dengan augmentasi offline yang dibuat sekali lalu disimpan sebagai file. Hanya untuk data latih. | Hanya augmentasi **offline**: rotasi, equalisasi histogram, noise Gaussian, filter varians (hal. 8) | (isi) | (isi) | (isi) | (isi) |
 
@@ -87,6 +87,7 @@ Catatan untuk pengisi:
 | Paper (MobileViT-v2-100) | 96,45% | 100% | target |
 | Baseline kami (seed 42, full 55 epoch) | 95,98% | 99,52% | Tercapai |
 | E1 | (isi) | (isi) | (isi) |
+| E2 (AdamW + Warmup + Cosine + ES, ep 41) | 95,80% | 99,33% | Tercapai (−0,18 poin vs baseline) |
 
 ## Luaran
 

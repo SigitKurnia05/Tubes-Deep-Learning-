@@ -10,7 +10,7 @@ Setiap anggota memegang satu eksperimen dengan aturan bersama:
 | ID | Kategori | Lokasi Notebook | Folder Hasil | Status |
 |---|---|---|---|---|
 | E1 | Loss function | `E1/E1_loss_function_mobilevit_colab.ipynb` | `results/experiments/E1/` | Belum ada |
-| E2 | Hyperparameter | `E2/E2_hyperparameter_mobilevit_colab.ipynb` | `results/experiments/E2/` | Siap dijalankan |
+| E2 | Hyperparameter | `E2/E2_hyperparameter_mobilevit_colab.ipynb` | `results/experiments/E2/` | Selesai (test 95,80%, val 97,06%, ep 41) |
 | E3 | Sampling data | `E3/E3_sampling_data_mobilevit_colab.ipynb` | `results/experiments/E3/` | Belum ada |
 | E4 | Augmentasi online | `E4/E4_augmentasi_online_mobilevit_colab.ipynb` | `results/experiments/E4/` | Belum ada |
 

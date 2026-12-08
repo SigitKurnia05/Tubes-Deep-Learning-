@@ -1,0 +1,37 @@
+[terbaik_val ep 26] test acc 95.80% | macro-F1 95.18% | weighted-F1 95.85%
+[epoch_terakhir ep 41] test acc 95.80% | macro-F1 94.75% | weighted-F1 95.82%
+
+                  precision    recall  f1-score   support
+
+Banded Chlorosis     0.7640    0.9577    0.8500        71
+      Brown Rust     0.9738    0.9254    0.9490       201
+      Brown Spot     0.9938    0.9583    0.9758       336
+      Dried leaf     0.9837    0.9918    0.9878       122
+    Grassy shoot     1.0000    1.0000    1.0000        52
+         Healthy     0.9535    0.9716    0.9624       211
+    Pokkah Boeng     0.9655    1.0000    0.9825        28
+        Sett Rot     0.9899    1.0000    0.9949        98
+            Smut     0.8936    0.8936    0.8936        47
+   Viral Disease     0.9085    0.8817    0.8949       169
+     Yellow Leaf     0.9761    0.9820    0.9790       333
+
+        accuracy                         0.9580      1668
+       macro avg     0.9457    0.9602    0.9518      1668
+    weighted avg     0.9603    0.9580    0.9585      1668
+
+Selisih vs baseline (95.98%): -0.18 poin
+Akurasi test 95.80% vs paper 96.45% -> capaian 99.33% => TERCAPAI (>=95%)
+
+Perbandingan F1 per kelas (E2 vs Baseline vs Paper):
+           kelas  E2_F1  Base_F1  d_Base  Paper_F1  d_Paper   prec    rec   n
+Banded Chlorosis  85.00    87.42   -2.42     83.78     1.22  76.40  95.77  71
+            Smut  89.36    89.80   -0.44     96.84    -7.48  89.36  89.36  47
+   Viral Disease  89.49    90.74   -1.25     93.21    -3.72  90.85  88.17 169
+      Brown Rust  94.90    94.33    0.57     95.09    -0.19  97.38  92.54 201
+         Healthy  96.24    96.52   -0.28     99.29    -3.05  95.35  97.16 211
+    Pokkah Boeng  98.25    96.55    1.70    100.00    -1.75  96.55 100.00  28
+     Yellow Leaf  97.90    97.32    0.58     96.73     1.17  97.61  98.20 333
+      Brown Spot  97.58    97.77   -0.19     98.07    -0.49  99.38  95.83 336
+      Dried leaf  98.78    98.76    0.02     95.58     3.20  98.37  99.18 122
+    Grassy shoot 100.00   100.00    0.00     99.03     0.97 100.00 100.00  52
+        Sett Rot  99.49   100.00   -0.51    100.00    -0.51  98.99 100.00  98

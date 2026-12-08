@@ -77,7 +77,7 @@ Tabel~\ref{tab:exp} merangkum empat eksperimen.
 ID & Kategori & Perubahan terhadap baseline \\
 \midrule
 E1 & Loss function & \isi{isi} \\
-E2 & Hyperparameter & \isi{isi} \\
+E2 & Hyperparameter & \texttt{AdamW} ($lr=3\times10^{-4}$, $wd=10^{-2}$ khusus bobot $\ge$2D), linear warmup 3 epoch, \texttt{CosineAnnealingLR} ke $10^{-6}$, early stopping (patience 15 setelah epoch 25) \\
 E3 & Sampling data & \isi{isi} \\
 E4 & Augmentasi online & \isi{isi} \\
 \bottomrule
@@ -140,10 +140,39 @@ Healthy & 96,52 & 99,29 \\
 Selisih akurasi 0,47 poin setara sekitar delapan gambar pada test set 1.668 gambar, sehingga masih dapat dijelaskan oleh pemilihan seed dan pembagian data. Kami tidak menjalankan seed lain, sehingga variasi antar-seed belum terukur. Kelas dengan selisih terbesar adalah Smut (F1 89,80 melawan 96,84) dan Pokkah Boeng (96,55 melawan 100). Keduanya berukuran kecil di test set (47 dan 28 gambar), sehingga F1-nya peka terhadap satu atau dua kesalahan. Dugaan kami, pemilihan 110 gambar Pokkah Boeng yang dibuang ikut berperan, tetapi hal ini belum kami uji. Perbedaan teknis lain yang dapat memengaruhi adalah resize offline, pemilihan checkpoint dari validasi, mixed precision pada GPU, dan jumlah gambar uji (1.668 melawan 1.663).
 
 \subsection{Hasil Eksperimen Tambahan}
-\isi{tabel akurasi, macro-F1, dan F1 kelas sasaran untuk baseline dan E1 sampai E4; hanya selisih di atas 0,5 poin yang disebut perbaikan}
+Tabel~\ref{tab:expres} merangkum hasil eksperimen tambahan pada test set. \isi{lengkapi baris E1, E3, dan E4; hanya selisih di atas 0,5 poin yang disebut perbaikan}
+
+\begin{table}[t]
+\caption{Ringkasan hasil eksperimen tambahan pada test set (seed 42)}
+\label{tab:expres}
+\centering
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Eksperimen & Acc (\%) & Macro-F1 & Ep akhir & $\Delta$ Base \\
+\midrule
+Baseline & 95,98 & 95,38 & 95,50 & 0,00 \\
+E1 (Loss) & \isi{--} & \isi{--} & \isi{--} & \isi{--} \\
+E2 (Hyperparam.) & 95,80 & 95,18 & 95,80 & $-0,18$ \\
+E3 (Sampling) & \isi{--} & \isi{--} & \isi{--} & \isi{--} \\
+E4 (Aug. online) & \isi{--} & \isi{--} & \isi{--} & \isi{--} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/E2/E2_vs_baseline_kurva.png}
+\caption{Perbandingan kurva loss, akurasi validasi, dan rasio \textit{generalization gap} (\texttt{val\_loss}/\texttt{train\_loss}) eksperimen E2 melawan baseline.}
+\label{fig:e2cmp}
+\end{figure*}
+
+Pada eksperimen E2, pelatihan berhenti otomatis lewat \textit{early stopping} pada epoch ke-41 (161,1 menit; menghemat 52,5 menit atau 24,6\% waktu GPU dibanding 55 epoch baseline) dengan checkpoint terbaik pada epoch ke-26. Pada validation set, E2 mencapai puncak akurasi 97,06\% dan \textit{val\_loss} minimum 0,0868 (epoch ke-22), melampaui baseline (96,70\% dan 0,0974 pada epoch ke-4), serta menurunkan simpangan baku akurasi validasi sejak epoch ke-4 dari 0,40\% menjadi 0,29\% (Gambar~\ref{fig:e2cmp}). Namun, pada test set (1.668 gambar), akurasi terbaik E2 adalah 95,80\% (1.598 benar) dengan macro-F1 95,18\%, atau berselisih $-0,18$ poin (tiga gambar) terhadap baseline (95,98\%) dan mencapai 99,33\% dari target makalah rujukan. Sebaliknya, pada epoch terakhir, E2 bertahan di 95,80\% tanpa penurunan dari checkpoint terbaik dan mengungguli epoch ke-55 baseline (95,50\%).
 
 \subsection{Pembahasan Eksperimen}
-\isi{analisis tiap eksperimen: berhasil atau tidak, kelas mana yang berubah, dan penyebabnya; hasil negatif ditulis apa adanya}
+\textbf{E2 (Hyperparameter):} Sesuai protokol, selisih $-0,18$ poin pada test set masih di bawah ambang 0,5 poin sehingga tidak diklaim sebagai perubahan bermakna terhadap akurasi puncak baseline, melainkan performa yang setara pada satu seed. Walaupun demikian, analisis kurva (Gambar~\ref{fig:e2cmp}) memperlihatkan tiga temuan penting. Pertama, kombinasi \texttt{AdamW}~\cite{adamw}, \textit{warmup}, dan \textit{cosine annealing} terbukti menstabilkan optimasi dan mempertahankan \textit{val\_loss} rendah lebih lama hingga epoch ke-26, serta mencegah degradasi pada akhir pelatihan (\textit{drop} 0,00 poin melawan $-0,48$ poin pada baseline). Kedua, secara per kelas, F1 meningkat pada Pokkah Boeng (+1,70 menjadi 98,25\%), Yellow Leaf (+0,58 menjadi 97,90\%), dan Brown Rust (+0,57 menjadi 94,90\%), tetapi menurun pada Banded Chlorosis ($-2,42$ menjadi 85,00\%) dan Viral Disease ($-1,25$ menjadi 89,49\%). Pada Banded Chlorosis, recall sebenarnya naik (92,96\% menjadi 95,77\%), namun \textit{false positive} dari Brown Rust (10 gambar) dan Brown Spot (7 gambar) bertambah sehingga precision turun (82,50\% menjadi 76,40\%). Ketiga, meskipun \textit{weight decay} $10^{-2}$ diterapkan, \texttt{train\_acc} E2 tetap menembus 99,03\% pada epoch ke-41 dengan rasio \texttt{val\_loss}/\texttt{train\_loss} mencapai 8,40$\times$ (baseline 7,09$\times$). Hal ini mengindikasikan bahwa dengan empat augmentasi offline yang statis di setiap epoch, penyesuaian optimizer dan jadwal learning rate saja belum cukup untuk mengatasi batas generalisasi di test set; hambatan utama terletak pada variasi data latih dan kemiripan visual antar kelas.
+
+\isi{tambahkan pembahasan eksperimen E1, E3, dan E4 setelah hasil tersedia}
 
 \section{Kesimpulan}
 Reimplementasi MobileViT-v2-100 mencapai akurasi uji 95,98\% pada satu seed, atau 99,52\% dari angka makalah rujukan, sehingga memenuhi ambang capaian. Hasil ini berasal dari satu seed dan belum diuji kestabilannya. \isi{kesimpulan eksperimen E1 sampai E4 dan saran lanjutan}
@@ -159,6 +188,7 @@ Reimplementasi MobileViT-v2-100 mencapai akurasi uji 95,98\% pada satu seed, ata
 \bibitem{mobilevitv2} S. Mehta and M. Rastegari, ``Separable self-attention for mobile vision transformers,'' \textit{Trans.\ Mach.\ Learn.\ Res.}, 2023.
 \bibitem{timm} R. Wightman, ``PyTorch Image Models,'' GitHub repository, 2019. [Online]. Available: \url{https://github.com/huggingface/pytorch-image-models}
 \bibitem{adam} D. P. Kingma and J. Ba, ``Adam: A method for stochastic optimization,'' in \textit{Proc.\ Int.\ Conf.\ Learn.\ Represent.\ (ICLR)}, 2015.
+\bibitem{adamw} I. Loshchilov and F. Hutter, ``Decoupled weight decay regularization,'' in \textit{Proc.\ Int.\ Conf.\ Learn.\ Represent.\ (ICLR)}, 2019.
 \bibitem{d1} ``Sugarcane Leaf Image Dataset,'' Mendeley Data, V1. [Online]. Available: \url{https://data.mendeley.com/datasets/9twjtv92vk/1}
 \bibitem{d2} ``Sugarcane Disease Dataset,'' Mendeley Data, V1. [Online]. Available: \url{https://data.mendeley.com/datasets/7fbnxcbnhp/1}
 \bibitem{d3} ``Sugarcane Leaf Disease Dataset,'' Mendeley Data, V1. [Online]. Available: \url{https://data.mendeley.com/datasets/9424skmnrk/1}
