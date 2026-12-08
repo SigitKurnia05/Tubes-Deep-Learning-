@@ -1,0 +1,130 @@
+{
+ "exp_id": "E4",
+ "variant": "E4_color",
+ "mode": "quick",
+ "seed": 42,
+ "online_aug": {
+  "crop_scale": null,
+  "hflip": 0.0,
+  "vflip": 0.0,
+  "jitter": {
+   "brightness": 0.2,
+   "contrast": 0.2,
+   "saturation": 0.2,
+   "hue": 0.02
+  }
+ },
+ "aug_impl": "gpu_v1",
+ "epochs": 8,
+ "epochs_ran": 8,
+ "best_epoch": 4,
+ "best_val_acc": 96.52278177458034,
+ "img": 256,
+ "batch": 16,
+ "lr": [
+  0.001,
+  0.0001
+ ],
+ "n_train": 38920,
+ "n_val": 1668,
+ "n_test": 1668,
+ "test_split_md5": "7d580b6403d4",
+ "test_acc_best_val": 95.62350119904077,
+ "test_acc_last": 94.7242206235012,
+ "macro_f1_best_val": 94.61674369714986,
+ "macro_f1_last": 94.4930937906512,
+ "weighted_f1_best_val": 95.5733019503314,
+ "baseline_acc": 95.9832134292566,
+ "delta_vs_baseline_acc": -0.3597122302158198,
+ "paper_acc": 96.45,
+ "delta_vs_paper_acc": -0.8264988009592287,
+ "capaian_persen": 99.14308055888104,
+ "status": "TERCAPAI (>=95%)",
+ "per_class_f1": {
+  "Banded Chlorosis": 82.96,
+  "Brown Rust": 94.0,
+  "Brown Spot": 98.21,
+  "Dried leaf": 97.98,
+  "Grassy shoot": 98.11,
+  "Healthy": 95.45,
+  "Pokkah Boeng": 98.25,
+  "Sett Rot": 100.0,
+  "Smut": 88.17,
+  "Viral Disease": 89.91,
+  "Yellow Leaf": 97.74
+ },
+ "history": [
+  {
+   "epoch": 1,
+   "lr": 0.001,
+   "train_loss": 0.48198925715556246,
+   "train_acc": 84.07502569373072,
+   "val_loss": 0.1642616887172635,
+   "val_acc": 94.00479616306954,
+   "sec": 262.04656291007996
+  },
+  {
+   "epoch": 2,
+   "lr": 0.001,
+   "train_loss": 0.2224501939251146,
+   "train_acc": 92.55395683453237,
+   "val_loss": 0.1265668916187698,
+   "val_acc": 95.38369304556355,
+   "sec": 261.47423458099365
+  },
+  {
+   "epoch": 3,
+   "lr": 0.001,
+   "train_loss": 0.1751127955510462,
+   "train_acc": 93.99280575539568,
+   "val_loss": 0.14169738218366956,
+   "val_acc": 95.68345323741008,
+   "sec": 264.87014985084534
+  },
+  {
+   "epoch": 4,
+   "lr": 0.001,
+   "train_loss": 0.14853038388741838,
+   "train_acc": 94.76875642343268,
+   "val_loss": 0.12262640303845028,
+   "val_acc": 96.52278177458034,
+   "sec": 261.03525018692017
+  },
+  {
+   "epoch": 5,
+   "lr": 0.001,
+   "train_loss": 0.12781641888226414,
+   "train_acc": 95.4573484069887,
+   "val_loss": 0.1111088420847337,
+   "val_acc": 96.34292565947243,
+   "sec": 261.98490047454834
+  },
+  {
+   "epoch": 6,
+   "lr": 0.001,
+   "train_loss": 0.1205563232195463,
+   "train_acc": 95.68859198355601,
+   "val_loss": 0.14589455430742077,
+   "val_acc": 95.44364508393285,
+   "sec": 263.25114250183105
+  },
+  {
+   "epoch": 7,
+   "lr": 0.001,
+   "train_loss": 0.10637409930851574,
+   "train_acc": 96.14337101747174,
+   "val_loss": 0.1202583763239195,
+   "val_acc": 96.22302158273381,
+   "sec": 261.3707709312439
+  },
+  {
+   "epoch": 8,
+   "lr": 0.001,
+   "train_loss": 0.09992977055775544,
+   "train_acc": 96.31551901336074,
+   "val_loss": 0.14907719427161364,
+   "val_acc": 94.96402877697842,
+   "sec": 261.8007273674011
+  }
+ ]
+}

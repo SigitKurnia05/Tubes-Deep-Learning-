@@ -1,0 +1,128 @@
+{
+ "exp_id": "E4",
+ "variant": "E4_geo",
+ "mode": "quick",
+ "seed": 42,
+ "online_aug": {
+  "crop_scale": [
+   0.7,
+   1.0
+  ],
+  "hflip": 0.5,
+  "vflip": 0.5,
+  "jitter": null
+ },
+ "aug_impl": "gpu_v1",
+ "epochs": 8,
+ "epochs_ran": 8,
+ "best_epoch": 8,
+ "best_val_acc": 96.40287769784173,
+ "img": 256,
+ "batch": 16,
+ "lr": [
+  0.001,
+  0.0001
+ ],
+ "n_train": 38920,
+ "n_val": 1668,
+ "n_test": 1668,
+ "test_split_md5": "7d580b6403d4",
+ "test_acc_best_val": 96.1630695443645,
+ "test_acc_last": 96.1630695443645,
+ "macro_f1_best_val": 95.31940601615179,
+ "macro_f1_last": 95.31940601615179,
+ "weighted_f1_best_val": 96.16752458219709,
+ "baseline_acc": 95.9832134292566,
+ "delta_vs_baseline_acc": 0.1798561151079099,
+ "paper_acc": 96.45,
+ "delta_vs_paper_acc": -0.286930455635499,
+ "capaian_persen": 99.70250859965215,
+ "status": "TERCAPAI (>=95%)",
+ "per_class_f1": {
+  "Banded Chlorosis": 84.56,
+  "Brown Rust": 92.51,
+  "Brown Spot": 97.78,
+  "Dried leaf": 99.18,
+  "Grassy shoot": 99.05,
+  "Healthy": 96.98,
+  "Pokkah Boeng": 94.92,
+  "Sett Rot": 98.99,
+  "Smut": 92.47,
+  "Viral Disease": 94.05,
+  "Yellow Leaf": 98.02
+ },
+ "history": [
+  {
+   "epoch": 1,
+   "lr": 0.001,
+   "train_loss": 0.5473099602947255,
+   "train_acc": 81.67523124357656,
+   "val_loss": 0.16227462959232375,
+   "val_acc": 94.8441247002398,
+   "sec": 257.54049944877625
+  },
+  {
+   "epoch": 2,
+   "lr": 0.001,
+   "train_loss": 0.2856656324060946,
+   "train_acc": 90.44450154162385,
+   "val_loss": 0.11772470730100032,
+   "val_acc": 96.0431654676259,
+   "sec": 259.43377900123596
+  },
+  {
+   "epoch": 3,
+   "lr": 0.001,
+   "train_loss": 0.22946491484958123,
+   "train_acc": 92.20452209660843,
+   "val_loss": 0.1829621398763405,
+   "val_acc": 94.06474820143885,
+   "sec": 258.5161781311035
+  },
+  {
+   "epoch": 4,
+   "lr": 0.001,
+   "train_loss": 0.19649711571641473,
+   "train_acc": 93.20143884892086,
+   "val_loss": 0.1420391609342836,
+   "val_acc": 95.32374100719424,
+   "sec": 258.1630313396454
+  },
+  {
+   "epoch": 5,
+   "lr": 0.001,
+   "train_loss": 0.17253673631326513,
+   "train_acc": 93.93371017471736,
+   "val_loss": 0.13230562131467768,
+   "val_acc": 94.9040767386091,
+   "sec": 261.1192183494568
+  },
+  {
+   "epoch": 6,
+   "lr": 0.001,
+   "train_loss": 0.15705099988265495,
+   "train_acc": 94.47070914696813,
+   "val_loss": 0.10782712219144515,
+   "val_acc": 95.92326139088729,
+   "sec": 260.0247507095337
+  },
+  {
+   "epoch": 7,
+   "lr": 0.001,
+   "train_loss": 0.14687087920256042,
+   "train_acc": 94.82014388489209,
+   "val_loss": 0.11429520047825875,
+   "val_acc": 96.22302158273381,
+   "sec": 259.6786599159241
+  },
+  {
+   "epoch": 8,
+   "lr": 0.001,
+   "train_loss": 0.13769459899319653,
+   "train_acc": 94.98458376156218,
+   "val_loss": 0.11330007270371599,
+   "val_acc": 96.40287769784173,
+   "sec": 260.46546149253845
+  }
+ ]
+}
