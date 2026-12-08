@@ -1,7 +1,7 @@
 # Hasil Eksperimen E3 — Sampling Data
 
 - **PIC:** Muhammad Romadhon Santoso / 123140031.
-- **Notebook:** [03_e3_sampling.ipynb](../../../notebooks/experiments/03_e3_sampling.ipynb).
+- **Notebook:** `notebooks/experiments/E3/E3_sampling_data_mobilevit_colab.ipynb`.
 - **Perubahan terhadap baseline:** pengacakan biasa (`shuffle=True`) diganti dengan `WeightedRandomSampler`. Bobot setiap sampel adalah `1 / n_c`, dengan `n_c` merupakan jumlah sampel kelas tersebut pada data latih setelah augmentasi offline. Parameter yang digunakan adalah `replacement=True` dan `num_samples=len(train_items)`.
 - **Komponen yang dipertahankan:** seed 42, split 70/15/15, 38.920 sampel latih setelah augmentasi, 1.668 gambar validasi, 1.668 gambar uji, `mobilevitv2_100.cvnets_in1k` pretrained ImageNet, resolusi 256 × 256, Adam, batch 16, cross-entropy, dan empat augmentasi offline. Learning rate 0,001 selama 50 epoch, kemudian 0,0001 selama 5 epoch.
 - **Pemilihan checkpoint:** akurasi validasi tertinggi; data uji tidak digunakan untuk memilih checkpoint.
