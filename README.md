@@ -72,7 +72,7 @@ Aturan bersama:
 | ID | Kategori | Apa maksudnya | Yang dilakukan paper | Perubahan kami | Alasan / hipotesis | PIC | Hasil |
 |----|----------|---------------|----------------------|----------------|--------------------|-----|-------|
 | E1 | **Loss function** | Fungsi yang mengukur seberapa salah prediksi model. Model belajar dengan memperkecil nilainya. Mengubahnya mengubah **kesalahan mana yang dihukum lebih berat** (misalnya kesalahan pada kelas yang jarang). | `CrossEntropyLoss` biasa, semua kelas diperlakukan sama (hal. 9) | `CrossEntropyLoss(weight=w)` dengan `w_c = (N / (K·n_c)) ** p`, `N` jumlah gambar latih, `K` = 11, `n_c` jumlah gambar latih kelas c (hanya dari data latih). Run utama `p = 1,0` (rumus penuh), pembanding `p = 0,5` (lebih lunak), serta `FocalLoss` (`gamma = 2`, tanpa alpha) sebagai pembanding terakhir. Loss val/test tetap CE biasa tanpa bobot; komponen lain tetap baseline | Kelas terbesar ±12× kelas terkecil (Tabel 3 hal. 7); paper menyebut weighted loss sebagai pekerjaan lanjutan (hal. 19) dan augmentasi offline tidak mengubah rasio kelas. Hipotesis: recall kelas jarang dan macro-F1 naik. Risiko yang ditulis sejak awal: Smut/Pokkah Boeng bermasalah di precision, Viral Disease/Brown Rust berbobot <1. Focal loss dicoba karena kesalahan terbesar ternyata kebingungan antar kelas yang mirip, bukan kelas jarang | Muhammad Fadhilah Akbar (123140003) | p1,0: akurasi **96,34%** (+0,36), macro-F1 95,66% (+0,27), selisih <0,5 poin sehingga tidak diklaim perbaikan. F1 naik: Pokkah Boeng +1,70, Smut +0,92, Yellow Leaf +1,02; turun: Banded Chlorosis −2,39 (recall 100%, precision 73,96%). p0,5: akurasi 95,44% (−0,54), macro-F1 94,94% (−0,44), efek samping Banded Chlorosis tidak berkurang (F1 85,19). focal (`gamma 2`): akurasi 95,98% (0,00), macro-F1 95,18% (−0,20); recall Viral Disease 90,53% (+3,55, +6 gambar) tetapi precision turun, Banded Chlorosis F1 85,53 (−1,89). Tidak ada varian yang dapat diklaim sebagai perbaikan; Banded Chlorosis turun di ketiganya. Rincian pada bagian *E1 — Loss function (rincian)* di bawah. |
-| E2 | **Hyperparameter** | Pengaturan pelatihan yang ditentukan manusia, bukan dipelajari model: jenis optimizer, learning rate, jadwal learning rate, batch size, weight decay. Mengubahnya mengubah **cara dan kecepatan model belajar**. | Adam, LR 1e-3 selama 50 epoch lalu 1e-4 selama 5 epoch, batch 16 (Tabel 4, hal. 10) | `AdamW` (`lr=3e-4`, `wd=1e-2` khusus bobot ≥2D; bias/norm=0) + Linear Warmup 3 epoch (`3e-5`→`3e-4`) + `CosineAnnealingLR` (`3e-4`→`1e-6`) + Early Stopping (`monitor=val_acc`, `patience=15`, `min_epoch=25`, maks. 55 ep) | Baseline mengalami overfitting dini (`val_loss` min 0,0974 di ep 4 lalu naik ke 0,1472; rasio `val/train` 7,09x), `val_acc` berosilasi (`std 0,40%`), dan drop LR ep 51 telat (test acc ep 55 turun ke 95,50%). Hipotesis: `AdamW` + warmup + cosine + early stopping menekan overfitting, menstabilkan validasi, dan meningkatkan test acc/macro-F1 | Sigit Kurnia Hartawan | Test acc **95,80%** (−0,18 poin vs baseline; ep terakhir 95,80% vs 95,50%), macro-F1 **95,18%** (−0,20 poin), val acc puncak **97,06%** (ep 26, min `val_loss` 0,0868), stop ep 41 (hemat 24,6% waktu). Pokkah Boeng +1,70 (98,25%), Brown Rust +0,57 (94,90%), namun Banded Chlorosis −2,42 (85,00%) & Viral Disease −1,25 (89,49%). Selisih <0,5 poin (setara baseline) |
+| E2 | **Hyperparameter** | Pengaturan pelatihan yang ditentukan manusia, bukan dipelajari model: jenis optimizer, learning rate, jadwal learning rate, batch size, weight decay. Mengubahnya mengubah **cara dan kecepatan model belajar**. | Adam, LR 1e-3 selama 50 epoch lalu 1e-4 selama 5 epoch, batch 16 (Tabel 4, hal. 10) | `AdamW` (`lr=3e-4`, `wd=1e-2` khusus bobot ≥2D; bias/norm=0) + Linear Warmup 3 epoch (`3e-5`→`3e-4`) + `CosineAnnealingLR` (`3e-4`→`1e-6`) + Early Stopping (`monitor=val_acc`, `patience=15`, `min_epoch=25`, maks. 55 ep) | Baseline mengalami overfitting dini (`val_loss` min 0,0974 di ep 4 lalu naik ke 0,1472; rasio `val/train` 7,09x), `val_acc` berosilasi (`std 0,40%`), dan drop LR ep 51 tidak menaikkan akurasi (test acc ep 55 turun ke 95,50%). Hipotesis: `AdamW` + warmup + cosine + early stopping menekan overfitting, menstabilkan validasi, dan meningkatkan test acc/macro-F1 | Sigit Kurnia Hartawan (123140033) | Akurasi **95,80%** (−0,18, −3 gambar), macro-F1 **95,18%** (−0,20): setara baseline, tidak diklaim perbaikan. Validasi lebih stabil (std 0,40% → 0,29%, val acc puncak 97,06% di ep 26), early stopping di ep 41 menghemat 24,6% waktu. Overfitting **tidak** berkurang: pada epoch yang sama rasio `val/train` loss E2 lebih besar (ep 41: 8,40x vs 4,04x). F1 naik: Pokkah Boeng +1,70, Yellow Leaf +0,58, Brown Rust +0,57; turun: Banded Chlorosis −2,42 (FP 14 → 21), Viral Disease −1,25. Rincian pada bagian *E2 — Hyperparameter (rincian)* di bawah. |
 | E3 | **Sampling data** | Cara memilih gambar yang masuk ke tiap batch saat pelatihan. Mengubahnya mengubah **seberapa sering tiap kelas muncul**, tanpa membuat gambar baru. | Batch diacak biasa, tanpa sampler khusus (jumlah per kelas timpang, Tabel 3 hal. 7) | `WeightedRandomSampler` berbobot `1/n_c`, `replacement=True`, `num_samples=len(train_items)` = 38.920; komponen lain tetap baseline | Paparan kelas minoritas bertambah sehingga macro-F1 dan F1 kelas minoritas naik | Muhammad Romadhon Santoso (123140031) | Akurasi 95,92% (−0,06 vs baseline 95,98%), macro-F1 95,57% (+0,19), weighted-F1 95,96% (−0,02). F1 naik: Smut 89,80→91,84 (+2,04), Pokkah Boeng 96,55→98,25 (+1,70), Yellow Leaf +0,58. F1 turun: Banded Chlorosis 87,42→86,59 (−0,83), Brown Rust −0,58, Brown Spot −0,32. Rincian, mekanisme, dan kaveat pada bagian *E3 — Sampling data (rincian)* di bawah. |
 | E4 | **Augmentasi online** | Perubahan tampilan gambar (misalnya warna, arah) yang dilakukan **saat pelatihan**, sehingga setiap epoch gambar yang sama tampil sedikit berbeda. Berbeda dengan augmentasi offline yang dibuat sekali lalu disimpan sebagai file. Hanya untuk data latih. | Hanya augmentasi **offline**: rotasi, equalisasi histogram, noise Gaussian, filter varians (hal. 8) | Offline tetap, **ditambah** online pada `train_dl`: `RandomResizedCrop` skala 0,7-1,0, flip H/V p=0,5, `ColorJitter` (brightness/contrast/saturation 0,2, hue 0,02). Ablasi opsional: geometri saja, warna saja | Baseline overfit sejak epoch 4 (rasio val/train loss 7,09x) karena offline hanya memberi 5 versi tetap per gambar. Data dari 3 sumber dengan cahaya/kamera berbeda (LODO 41-75%). Hipotesis: gap train-val mengecil, F1 Banded Chlorosis, Smut, Viral Disease naik | Muhammad Fajri Firdaus (123140050) | **Baru mode quick (8 epoch, seed 42), belum run penuh 55 epoch**; pembanding baseline 55 epoch sehingga tidak setara. Akurasi test: geo+warna 95,86% (−0,12), geo saja 96,16% (+0,18), warna saja 95,62% (−0,36); macro-F1 95,01 / 95,32 / 94,62 (baseline 95,38). Semua selisih <0,5 poin sehingga tidak diklaim perbaikan. Banded Chlorosis turun di ketiga varian (F1 82,01 / 84,56 / 82,96 vs 87,42); recall Viral Disease naik 86,98→93,49% pada kedua varian geometri. Hipotesis overfitting belum dapat diuji (rasio val/train loss baseline di epoch 8 baru 1,24x). Rincian pada bagian *E4 — Augmentasi online (rincian)* di bawah. |
 
@@ -89,7 +89,7 @@ Catatan untuk pengisi:
 | E1 — weighted CE `p=1,0` (seed 42, 55 epoch, best-val ep 10) | 96,34% | 99,89% | Tercapai (+0,36 poin vs baseline, di bawah ambang klaim 0,5; macro-F1 95,66%) |
 | E1 — weighted CE `p=0,5` (seed 42, 55 epoch, best-val ep 26) | 95,44% | 98,96% | Tercapai (−0,54 poin vs baseline; macro-F1 94,94%; ep terakhir 95,50% sama dengan baseline) |
 | E1 — focal loss `gamma=2` (seed 42, 55 epoch, best-val ep 14) | 95,98% | 99,52% | Tercapai (0,00 poin vs baseline; macro-F1 95,18%; ep terakhir 95,44%) |
-| E2 (AdamW + Warmup + Cosine + ES, ep 41) | 95,80% | 99,33% | Tercapai (−0,18 poin vs baseline) |
+| E2 — AdamW + warmup + cosine + early stopping (seed 42, berhenti ep 41, best-val ep 26) | 95,80% | 99,33% | Tercapai (−0,18 poin vs baseline; macro-F1 95,18%; ep terakhir 95,80%) |
 | E3 — weighted sampling (seed 42, 55 epoch, best-val ep 12) | 95,92% | 99,45% | Tercapai menurut ambang tugas (−0,06 poin vs baseline; macro-F1 95,57%) |
 | E4 — augmentasi online geo+warna (quick 8 epoch, best-val ep 7) | 95,86% | 99,39% | Tercapai (−0,12 poin vs baseline 55 epoch; macro-F1 95,01%; belum run penuh) |
 | E4 — augmentasi online geo saja (quick 8 epoch, best-val ep 8) | 96,16% | 99,70% | Tercapai (+0,18 poin, di bawah ambang klaim 0,5; macro-F1 95,32%; belum run penuh) |
@@ -134,6 +134,53 @@ Lokasi: `notebooks/experiments/E1/` (`E1_loss_function_wce_p1.0_mobilevit_colab.
 | `results/experiments/E1/history_E1_{wce_p1.0,wce_p0.5,focal_g2.0}_full_seed42.csv` | Riwayat latih |
 | `results/experiments/E1/classification_report_E1_{wce_p1.0,wce_p0.5,focal_g2.0}_full_seed42.txt` | Precision, recall, dan F1 per kelas pada test set |
 | `results/figures/E1/E1_{wce_p1.0,wce_p0.5,focal_g2.0}_kurva_dan_confusion_matrix.png` | Kurva latih dan confusion matrix |
+| `best.pt` / `last.pt` | Bobot model; disimpan di Google Drive, tidak di-commit |
+
+### E2 — Hyperparameter (rincian)
+
+Lokasi: `notebooks/experiments/E2/E2_hyperparameter_mobilevit_colab.ipynb`; hasil dan analisis: [`results/experiments/E2/README.md`](results/experiments/E2/README.md).
+
+**Hipotesis yang diuji.** Mengganti skema optimasi paper (Adam, LR bertangga `1e-3` → `1e-4`, 55 epoch tetap) dengan `AdamW` + warmup + cosine annealing + early stopping (H1) menekan overfitting yang muncul sejak epoch 4 di baseline, (H2) menstabilkan akurasi validasi, dan (H3) menaikkan akurasi uji dan macro-F1.
+
+**Konfigurasi.** Seed 42, split 70/15/15 dan augmentasi offline sama dengan baseline (MD5 test set identik), batch 16, `CrossEntropyLoss` biasa. Yang diubah hanya hyperparameter optimasi: `AdamW` dengan `weight_decay = 1e-2` khusus bobot ≥2D (bias dan normalisasi tanpa decay), LR puncak `3e-4`, linear warmup 3 epoch dari `3e-5`, `CosineAnnealing` per step ke `1e-6` (dijadwalkan untuk 55 epoch), early stopping pada `val_acc` dengan `patience = 15` setelah epoch 25. Karena empat hyperparameter diubah bersamaan, efek masing-masing tidak dapat dipisahkan.
+
+| Metrik | Baseline | E2 | Selisih |
+|---|---:|---:|---:|
+| Akurasi uji (best-val) | 95,98% (ep 25) | 95,80% (ep 26) | −0,18 (−3 gambar) |
+| Akurasi uji (epoch terakhir) | 95,50% (ep 55) | 95,80% (ep 41) | +0,30 |
+| Macro-F1 (best-val) | 95,38% | 95,18% | −0,20 |
+| Weighted-F1 (best-val) | 95,98% | 95,85% | −0,13 |
+| Akurasi validasi puncak | 96,70% | 97,06% | +0,36 (+6 gambar) |
+| `val_loss` minimum | 0,0974 (ep 4) | 0,0868 (ep 22) | −0,0106 |
+| Simpangan baku akurasi validasi ep 4–41 | 0,40% | 0,29% | −0,11 |
+| Rasio `val_loss/train_loss` ep 26 / ep 41 | 2,17x / 4,04x | 2,51x / 8,40x | lebih besar |
+| Epoch berjalan, waktu GPU T4 | 55, 213,6 menit | 41, 161,1 menit | −24,6% |
+| F1 Banded Chlorosis (precision) | 87,42 (82,50) | 85,00 (76,40) | −2,42 |
+| F1 Viral Disease (recall) | 90,74 (86,98) | 89,49 (88,17) | −1,25 |
+| F1 Pokkah Boeng / Brown Rust / Yellow Leaf | 96,55 / 94,33 / 97,32 | 98,25 / 94,90 / 97,90 | +1,70 / +0,57 / +0,58 |
+
+**Catatan pembacaan hasil.**
+
+- H3 tidak didukung: selisih akurasi dan macro-F1 di bawah ambang klaim 0,5 poin, jadi E2 setara dengan baseline. Kenaikan akurasi validasi puncak (+0,36, 6 gambar) juga di bawah ambang dan tidak terbawa ke test set.
+- H2 didukung pada satu seed: pada rentang epoch yang sama, akurasi validasi E2 lebih stabil dan tidak pernah turun di bawah 95,80%.
+- H1 tidak didukung: `val_loss` E2 lebih rendah sampai epoch 26, tetapi setelah itu naik ke 0,148 sementara akurasi latih mencapai 99,03%. Pada epoch yang sama rasio `val_loss/train_loss` E2 lebih besar daripada baseline. Overfitting hanya tertunda. Dugaan kami, data latih yang berulang persis setiap epoch lebih berpengaruh daripada skema optimasi; belum diuji.
+- Akurasi epoch terakhir E2 (95,80%) lebih tinggi daripada epoch terakhir baseline (95,50%), tetapi keduanya berasal dari epoch yang berbeda (41 dan 55), sehingga tidak setara.
+- Early stopping berhenti saat LR masih 5,1 × 10⁻⁵ karena jadwal cosine dihitung untuk 55 epoch, sehingga ekor LR rendah tidak pernah dijalani.
+- Banded Chlorosis mengulang pola E1 dan E3: recall naik, precision turun karena 21 gambar kelas lain (10 Brown Rust, 7 Brown Spot) ditebak sebagai kelas ini. Kenaikan F1 Pokkah Boeng berasal dari satu gambar.
+
+**Keterbatasan.** Satu seed, empat hyperparameter diubah sekaligus (ablasi `E2_adam_cosine` belum dijalankan), jadwal cosine terpotong oleh early stopping, dan kelas terkecil di test set hanya 28 gambar (satu gambar = 3,57 poin F1).
+
+**Menjalankan ulang.** Buka notebook di Google Colab (GPU T4). Sel 2: `VARIANT = "E2_adamw_cosine"`, `MODE = "full"`; `RESUME = True` melanjutkan dari `last.pt`. Keluaran di `/content/drive/MyDrive/sugarcane_mobilevit/ckpt_E2_adamw_cosine_full_seed42/`. Durasi terukur 161,1 menit (41 epoch, ±236 detik per epoch).
+
+**Artefak.**
+
+| Berkas | Isi |
+|---|---|
+| `results/experiments/E2/README.md` | Analisis lengkap E2 |
+| `results/experiments/E2/hasil_E2_adamw_cosine_full_seed42.json` | Ringkasan hasil, hyperparameter, dan riwayat 41 epoch |
+| `results/experiments/E2/history_E2_adamw_cosine_full_seed42.csv` | Riwayat latih |
+| `results/experiments/E2/classification_report_E2_adamw_cosine_full_seed42.txt` | Precision, recall, dan F1 per kelas pada test set |
+| `results/figures/E2/E2_kurva_dan_confusion_matrix.png`, `E2_vs_baseline_kurva.png` | Kurva, confusion matrix, dan overlay melawan baseline |
 | `best.pt` / `last.pt` | Bobot model; disimpan di Google Drive, tidak di-commit |
 
 ### E3 — Sampling data (rincian)
