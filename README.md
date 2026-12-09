@@ -74,7 +74,7 @@ Aturan bersama:
 | E1 | **Loss function** | Fungsi yang mengukur seberapa salah prediksi model. Model belajar dengan memperkecil nilainya. Mengubahnya mengubah **kesalahan mana yang dihukum lebih berat** (misalnya kesalahan pada kelas yang jarang). | `CrossEntropyLoss` biasa, semua kelas diperlakukan sama (hal. 9) | `CrossEntropyLoss(weight=w)` dengan `w_c = (N / (K·n_c)) ** p`, `N` jumlah gambar latih, `K` = 11, `n_c` jumlah gambar latih kelas c (hanya dari data latih). Run utama `p = 1,0` (rumus penuh), pembanding `p = 0,5` (lebih lunak), serta `FocalLoss` (`gamma = 2`, tanpa alpha) sebagai pembanding terakhir. Loss val/test tetap CE biasa tanpa bobot; komponen lain tetap baseline | Kelas terbesar ±12× kelas terkecil (Tabel 3 hal. 7); paper menyebut weighted loss sebagai pekerjaan lanjutan (hal. 19) dan augmentasi offline tidak mengubah rasio kelas. Hipotesis: recall kelas jarang dan macro-F1 naik. Risiko yang ditulis sejak awal: Smut/Pokkah Boeng bermasalah di precision, Viral Disease/Brown Rust berbobot <1. Focal loss dicoba karena kesalahan terbesar ternyata kebingungan antar kelas yang mirip, bukan kelas jarang | Muhammad Fadhilah Akbar (123140003) | p1,0: akurasi **96,34%** (+0,36), macro-F1 95,66% (+0,27), selisih <0,5 poin sehingga tidak diklaim perbaikan. F1 naik: Pokkah Boeng +1,70, Smut +0,92, Yellow Leaf +1,02; turun: Banded Chlorosis −2,39 (recall 100%, precision 73,96%). p0,5: akurasi 95,44% (−0,54), macro-F1 94,94% (−0,44), efek samping Banded Chlorosis tidak berkurang (F1 85,19). focal (`gamma 2`): akurasi 95,98% (0,00), macro-F1 95,18% (−0,20); recall Viral Disease 90,53% (+3,55, +6 gambar) tetapi precision turun, Banded Chlorosis F1 85,53 (−1,89). Tidak ada varian yang dapat diklaim sebagai perbaikan; Banded Chlorosis turun di ketiganya. Rincian pada bagian *E1 — Loss function (rincian)* di bawah. |
 | E2 | **Hyperparameter** | Pengaturan pelatihan yang ditentukan manusia, bukan dipelajari model: jenis optimizer, learning rate, jadwal learning rate, batch size, weight decay. Mengubahnya mengubah **cara dan kecepatan model belajar**. | Adam, LR 1e-3 selama 50 epoch lalu 1e-4 selama 5 epoch, batch 16 (Tabel 4, hal. 10) | `AdamW` (`lr=3e-4`, `wd=1e-2` khusus bobot ≥2D; bias/norm=0) + Linear Warmup 3 epoch (`3e-5`→`3e-4`) + `CosineAnnealingLR` (`3e-4`→`1e-6`) + Early Stopping (`monitor=val_acc`, `patience=15`, `min_epoch=25`, maks. 55 ep) | Baseline mengalami overfitting dini (`val_loss` min 0,0974 di ep 4 lalu naik ke 0,1472; rasio `val/train` 7,09x), `val_acc` berosilasi (`std 0,40%`), dan drop LR ep 51 tidak menaikkan akurasi (test acc ep 55 turun ke 95,50%). Hipotesis: `AdamW` + warmup + cosine + early stopping menekan overfitting, menstabilkan validasi, dan meningkatkan test acc/macro-F1 | Sigit Kurnia Hartawan (123140033) | Akurasi **95,80%** (−0,18, −3 gambar), macro-F1 **95,18%** (−0,20): setara baseline, tidak diklaim perbaikan. Validasi lebih stabil (std 0,40% → 0,29%, val acc puncak 97,06% di ep 26), early stopping di ep 41 menghemat 24,6% waktu. Overfitting **tidak** berkurang: pada epoch yang sama rasio `val/train` loss E2 lebih besar (ep 41: 8,40x vs 4,04x). F1 naik: Pokkah Boeng +1,70, Yellow Leaf +0,58, Brown Rust +0,57; turun: Banded Chlorosis −2,42 (FP 14 → 21), Viral Disease −1,25. Rincian pada bagian *E2 — Hyperparameter (rincian)* di bawah. |
 | E3 | **Sampling data** | Cara memilih gambar yang masuk ke tiap batch saat pelatihan. Mengubahnya mengubah **seberapa sering tiap kelas muncul**, tanpa membuat gambar baru. | Batch diacak biasa, tanpa sampler khusus (jumlah per kelas timpang, Tabel 3 hal. 7) | `WeightedRandomSampler` berbobot `1/n_c`, `replacement=True`, `num_samples=len(train_items)` = 38.920; komponen lain tetap baseline | Paparan kelas minoritas bertambah sehingga macro-F1 dan F1 kelas minoritas naik | Muhammad Romadhon Santoso (123140031) | Akurasi 95,92% (−0,06 vs baseline 95,98%), macro-F1 95,57% (+0,19), weighted-F1 95,96% (−0,02). F1 naik: Smut 89,80→91,84 (+2,04), Pokkah Boeng 96,55→98,25 (+1,70), Yellow Leaf +0,58. F1 turun: Banded Chlorosis 87,42→86,59 (−0,83), Brown Rust −0,58, Brown Spot −0,32. Rincian, mekanisme, dan kaveat pada bagian *E3 — Sampling data (rincian)* di bawah. |
-| E4 | **Augmentasi online** | Perubahan tampilan gambar (misalnya warna, arah) yang dilakukan **saat pelatihan**, sehingga setiap epoch gambar yang sama tampil sedikit berbeda. Berbeda dengan augmentasi offline yang dibuat sekali lalu disimpan sebagai file. Hanya untuk data latih. | Hanya augmentasi **offline**: rotasi, equalisasi histogram, noise Gaussian, filter varians (hal. 8) | Offline tetap, **ditambah** online pada `train_dl`: `RandomResizedCrop` skala 0,7-1,0, flip H/V p=0,5, `ColorJitter` (brightness/contrast/saturation 0,2, hue 0,02). Ablasi opsional: geometri saja, warna saja | Baseline overfit sejak epoch 4 (rasio val/train loss 7,09x) karena offline hanya memberi 5 versi tetap per gambar. Data dari 3 sumber dengan cahaya/kamera berbeda (LODO 41-75%). Hipotesis: gap train-val mengecil, F1 Banded Chlorosis, Smut, Viral Disease naik | Muhammad Fajri Firdaus (123140050) | **Baru mode quick (8 epoch, seed 42), belum run penuh 55 epoch**; pembanding baseline 55 epoch sehingga tidak setara. Akurasi test: geo+warna 95,86% (−0,12), geo saja 96,16% (+0,18), warna saja 95,62% (−0,36); macro-F1 95,01 / 95,32 / 94,62 (baseline 95,38). Semua selisih <0,5 poin sehingga tidak diklaim perbaikan. Banded Chlorosis turun di ketiga varian (F1 82,01 / 84,56 / 82,96 vs 87,42); recall Viral Disease naik 86,98→93,49% pada kedua varian geometri. Hipotesis overfitting belum dapat diuji (rasio val/train loss baseline di epoch 8 baru 1,24x). Rincian pada bagian *E4 — Augmentasi online (rincian)* di bawah. |
+| E4 | **Augmentasi online** | Perubahan tampilan gambar (misalnya warna, arah) yang dilakukan **saat pelatihan**, sehingga setiap epoch gambar yang sama tampil sedikit berbeda. Berbeda dengan augmentasi offline yang dibuat sekali lalu disimpan sebagai file. Hanya untuk data latih. | Hanya augmentasi **offline**: rotasi, equalisasi histogram, noise Gaussian, filter varians (hal. 8) | Offline tetap, **ditambah** online pada `train_dl`: `RandomResizedCrop` skala 0,7-1,0, flip H/V p=0,5, `ColorJitter` (brightness/contrast/saturation 0,2, hue 0,02). Ablasi opsional: geometri saja, warna saja | Baseline overfit sejak epoch 4 (rasio val/train loss 7,09x) karena offline hanya memberi 5 versi tetap per gambar. Data dari 3 sumber dengan cahaya/kamera berbeda (LODO 41-75%). Hipotesis: gap train-val mengecil, F1 Banded Chlorosis, Smut, Viral Disease naik | Muhammad Fajri Firdaus (123140050) | Run penuh `E4_geo_color` (seed 42, 55 epoch, best-val ep 33): akurasi **96,46%** (+0,48 poin, +8 gambar), macro-F1 95,68% (+0,30); epoch terakhir 96,52% (+1,02). Selisih akurasi tepat di bawah ambang 0,5 poin, sehingga **tidak diklaim sebagai perbaikan**. Overfitting berkurang: rasio val/train loss epoch 55 3,69x (baseline 7,09x). F1 naik: Smut +4,58, Viral Disease +3,05, Healthy +1,34; turun: Banded Chlorosis −5,60 (recall 92,96→76,06%). Run quick 8 epoch tiga varian (geo+warna −0,12, geo +0,18, warna −0,36) hanya untuk memilih varian. Rincian pada bagian *E4 — Augmentasi online (rincian)* di bawah. |
 
 Catatan untuk pengisi:
 - **Perubahan kami:** tulis tepatnya apa yang diganti dan nilai parameternya.
@@ -91,9 +91,7 @@ Catatan untuk pengisi:
 | E1 — focal loss `gamma=2` (seed 42, 55 epoch, best-val ep 14) | 95,98% | 99,52% | Tercapai (0,00 poin vs baseline; macro-F1 95,18%; ep terakhir 95,44%) |
 | E2 — AdamW + warmup + cosine + early stopping (seed 42, berhenti ep 41, best-val ep 26) | 95,80% | 99,33% | Tercapai (−0,18 poin vs baseline; macro-F1 95,18%; ep terakhir 95,80%) |
 | E3 — weighted sampling (seed 42, 55 epoch, best-val ep 12) | 95,92% | 99,45% | Tercapai menurut ambang tugas (−0,06 poin vs baseline; macro-F1 95,57%) |
-| E4 — augmentasi online geo+warna (quick 8 epoch, best-val ep 7) | 95,86% | 99,39% | Tercapai (−0,12 poin vs baseline 55 epoch; macro-F1 95,01%; belum run penuh) |
-| E4 — augmentasi online geo saja (quick 8 epoch, best-val ep 8) | 96,16% | 99,70% | Tercapai (+0,18 poin, di bawah ambang klaim 0,5; macro-F1 95,32%; belum run penuh) |
-| E4 — augmentasi online warna saja (quick 8 epoch, best-val ep 4) | 95,62% | 99,14% | Tercapai (−0,36 poin; macro-F1 94,62%; belum run penuh) |
+| E4 — augmentasi online geo+warna (seed 42, 55 epoch, best-val ep 33) | 96,46% | 100,01% | Tercapai (+0,48 poin vs baseline, tepat di bawah ambang klaim 0,5; macro-F1 95,68%; epoch terakhir 96,52%). Angka paper dihitung pada 1.663 gambar uji, kami 1.668 |
 
 ### E1 — Loss function (rincian)
 
@@ -270,54 +268,68 @@ F1 per kelas pada test set (best-val), dengan TP dan FP yang dihitung ulang dari
 
 ### E4 — Augmentasi online (rincian)
 
-Lokasi: `notebooks/experiments/E4/E4_augmentasi_online_mobilevit_colab_quick.ipynb`; hasil dan analisis: [`results/experiments/E4/README.md`](results/experiments/E4/README.md).
+Lokasi: `notebooks/experiments/E4/` (`E4_augmentasi_online_mobilevit_colab_quick.ipynb` untuk tiga varian 8 epoch, `E4_augmentasi_online_mobilevit_colab_geo_color_full.ipynb` untuk run penuh); hasil dan analisis: [`results/experiments/E4/README.md`](results/experiments/E4/README.md).
 
 **Hipotesis yang diuji.** Augmentasi online (gambar yang sama tampil berbeda tiap epoch) mengecilkan jarak train-val, menstabilkan kurva validasi, dan menaikkan F1 kelas lemah (Banded Chlorosis, Smut, Viral Disease, Brown Rust).
 
-**Konfigurasi.** Seed 42, split 70/15/15 dan augmentasi offline sama dengan baseline, Adam `1e-3`, batch 16, `CrossEntropyLoss`. Ditambahkan pada data latih saja, di GPU per gambar: `RandomResizedCrop` skala 0,7 sampai 1,0, flip H/V p=0,5, `ColorJitter` (brightness/contrast/saturation 0,2, hue 0,02). Tiga varian: `E4_geo_color` (utama), `E4_geo` (crop + flip), `E4_color` (jitter saja).
+**Konfigurasi.** Seed 42, split 70/15/15 dan augmentasi offline sama dengan baseline, Adam `1e-3` (50 epoch) lalu `1e-4` (5 epoch), batch 16, `CrossEntropyLoss`. Ditambahkan pada data latih saja, di GPU per gambar: `RandomResizedCrop` skala 0,7 sampai 1,0, flip H/V p=0,5, `ColorJitter` (brightness/contrast/saturation 0,2, hue 0,02). Varian `E4_geo_color` (utama), `E4_geo`, `E4_color`. Alur: tiga varian dijalankan quick (8 epoch), `E4_geo_color` dipilih dari akurasi **validasi** tertinggi (96,82%), lalu dijalankan penuh 55 epoch. Ablasi `E4_geo` dan `E4_color` tidak dijalankan penuh.
 
-**Batasan utama: mode quick.** Tiap varian dilatih 8 epoch pertama saja (LR `1e-3`, tanpa tahap `1e-4`), sedangkan baseline yang dibandingkan adalah run penuh 55 epoch. Hasil ini membandingkan varian E4 satu sama lain dan bukan vonis akhir terhadap baseline. Run penuh `E4_geo_color` belum dijalankan.
+**Hasil run penuh.** Selisih = E4 dikurangi baseline, dalam poin persentase.
 
-| Metrik | Baseline (55 ep) | geo+warna | geo | warna |
-|---|---:|---:|---:|---:|
-| Akurasi uji (best-val) | 95,98% | 95,86% (−0,12) | 96,16% (+0,18) | 95,62% (−0,36) |
-| Akurasi uji epoch terakhir | 95,50% (ep 55) | 96,10% (ep 8) | 96,16% (ep 8) | 94,72% (ep 8) |
-| Macro-F1 (best-val) | 95,38% | 95,01% (−0,37) | 95,32% (−0,06) | 94,62% (−0,77) |
-| Akurasi val puncak (epoch) | 96,70% (25) | 96,82% (7) | 96,40% (8) | 96,52% (4) |
-| Gap akurasi latih − val, epoch 8 | +0,37 | −1,67 | −1,42 | +1,35 |
-| Rasio val/train loss, epoch 8 | 1,24x | 0,71x | 0,82x | 1,49x |
-| Detik per epoch | 233 | 269 | 259 | 262 |
+| Metrik | Baseline | E4 geo+warna | Selisih |
+|---|---:|---:|---:|
+| Akurasi uji (best-val) | 95,98% (1.601/1.668) | 96,46% (1.609/1.668) | +0,48 (+8 gambar) |
+| Akurasi uji epoch terakhir (ep 55) | 95,50% | 96,52% | +1,02 |
+| Macro-F1 (best-val) | 95,38% | 95,68% | +0,30 |
+| Macro-F1 (epoch terakhir) | 94,53% | 95,47% | +0,94 |
+| Weighted-F1 (best-val) | 95,98% | 96,43% | +0,45 |
+| Akurasi val puncak (epoch) | 96,70% (25) | 97,48% (33) | +0,78 |
+| Rata-rata akurasi val epoch 51–55 | 96,24% | 96,87% | +0,64 |
+| Epoch dengan akurasi val ≥ 96,5% | 5 dari 55 | 32 dari 55 | — |
+| `val_loss` minimum (epoch) | 0,0974 (4) | 0,0821 (16) | −0,0153 |
+| Rasio val/train loss, epoch 55 | 7,09x | 3,69x | — |
+| Gap akurasi latih − val, epoch 55 | +2,65 | +1,26 | — |
+| Detik per epoch / total | 233 / 213,6 menit | 258 / 236,7 menit | +11% |
 
-F1 kelas lemah (baseline → geo+warna / geo / warna):
+F1 per kelas (best-val), dengan gambar benar dan FP dari classification report:
 
-| Kelas | Baseline | geo+warna | geo | warna |
-|---|---:|---:|---:|---:|
-| Banded Chlorosis | 87,42 | 82,01 | 84,56 | 82,96 |
-| Smut | 89,80 | 93,18 | 92,47 | 88,17 |
-| Viral Disease | 90,74 | 91,07 | 94,05 | 89,91 |
-| Brown Rust | 94,33 | 93,47 | 92,51 | 94,00 |
+| Kelas | Support | F1 baseline | F1 E4 | Selisih | Benar baseline → E4 | FP baseline → E4 |
+|---|---:|---:|---:|---:|---:|---:|
+| Banded Chlorosis | 71 | 87,42 | 81,82 | −5,60 | 66 → 54 | 14 → 7 |
+| Brown Rust | 201 | 94,33 | 95,07 | +0,74 | 183 → 193 | 4 → 12 |
+| Brown Spot | 336 | 97,77 | 97,77 | 0,00 | 329 → 329 | 8 → 8 |
+| Dried leaf | 122 | 98,76 | 97,48 | −1,28 | 119 → 116 | 0 → 0 |
+| Grassy shoot | 52 | 100,00 | 100,00 | 0,00 | 52 → 52 | 0 → 0 |
+| Healthy | 211 | 96,52 | 97,86 | +1,34 | 208 → 206 | 12 → 4 |
+| Pokkah Boeng | 28 | 96,55 | 96,55 | 0,00 | 28 → 28 | 2 → 2 |
+| Sett Rot | 98 | 100,00 | 100,00 | 0,00 | 98 → 98 | 0 → 0 |
+| Smut | 47 | 89,80 | 94,38 | +4,58 | 44 → 42 | 7 → 0 |
+| Viral Disease | 169 | 90,74 | 93,79 | +3,05 | 147 → 166 | 8 → 19 |
+| Yellow Leaf | 333 | 97,32 | 97,74 | +0,42 | 327 → 325 | 12 → 7 |
 
 **Catatan pembacaan hasil.**
 
-- Selisih akurasi −6 sampai +3 gambar (ambang tim 8 gambar) dan macro-F1 −0,06 sampai −0,77 poin: tidak ada perbaikan yang dapat diklaim. Akurasi val berayun hingga 2 poin antar-epoch (geo: 96,04% lalu 94,06%), lebih besar daripada jarak antarvarian pada akurasi val puncak (0,42 poin). Urutan varian menurut val (geo+warna > warna > geo) berbeda dari urutan menurut test (geo > geo+warna > warna), sehingga urutan itu tidak dapat dipercaya pada satu seed.
-- Hipotesis overfitting belum dapat diuji: rasio val/train loss baseline di epoch 8 baru 1,24x (7,09x baru terjadi di epoch 55). Varian geometri justru berakurasi latih di bawah val karena gambar latih lebih sulit; train loss geo+warna masih turun (0,143 vs 0,092) dan akurasi val puncak ada di batas jadwal, jadi model belum konvergen.
-- Varian warna saja berperilaku seperti baseline (rasio 1,49x vs 1,24x). Efek yang terlihat pada kurva berasal dari crop dan flip (dugaan dari kurva, belum diuji ulang).
-- Banded Chlorosis turun di ketiga varian, termasuk `E4_color` tanpa crop, sehingga crop saja bukan penjelasan. Recall Viral Disease naik 86,98% → 93,49% pada kedua varian geometri (+11 gambar benar), perubahan paling konsisten; pada geo+warna precision turun (FP 8 → 20). Kenaikan F1 Smut pada varian geometri berasal dari precision (FP 7 → 0), gambar benar justru 44 → 41.
-- Risiko ColorJitter pada kelas berwarna tidak terbukti: Yellow Leaf naik di ketiganya, Brown Spot hampir tidak berubah, dan Brown Rust turun lebih jauh pada varian tanpa jitter. Overhead waktu +11% sampai +15% per epoch.
+- Selisih akurasi uji +0,48 poin (8 gambar) tepat di bawah ambang klaim 0,5 poin pada satu seed, sehingga tidak dapat diklaim sebagai perbaikan; selisih macro-F1 (+0,30) juga di bawahnya. Capaian terhadap paper 100,01% tidak bermakna karena paper memakai 1.663 gambar uji.
+- Arah positif didukung beberapa pengamatan terpisah: akurasi epoch terakhir +1,02, kurva validasi yang lebih tinggi sepanjang pelatihan, dan rasio val/train loss yang jauh lebih rendah. Puncak akurasi val 97,48% di epoch 33 menonjol dari epoch di sekitarnya (96,82% di ep 32, 96,10% di ep 34), sehingga pemilihan checkpoint dari puncak itu cenderung optimistis; akurasi uji epoch terakhir (96,52%) hampir sama dengan checkpoint terbaik (96,46%).
+- Hipotesis overfitting didukung: `val_loss` E4 tidak naik setelah epoch 16 (rata-rata epoch 17–55: 0,106, baseline 0,135), sedangkan baseline naik dari epoch 4. Akurasi latih E4 lebih rendah dari baseline (gambar latih lebih sulit), train loss akhir 0,030 vs 0,021.
+- Hipotesis kelas lemah hanya sebagian sesuai. Smut, Viral Disease, dan Brown Rust naik; **Banded Chlorosis turun paling besar** (recall 92,96% → 76,06%, 12 gambar benar hilang), kebalikan dari hipotesis. Penurunan serupa muncul di ketiga varian quick (−5,41, −2,86, −4,46), termasuk `E4_color` tanpa crop, sehingga bukan efek crop saja. Penyebab belum diuji; confusion matrix per pasangan kelas belum dibaca.
+- Viral Disease: gambar benar +19, tetapi FP 8 → 19 sehingga F1 hanya +3,05. Smut: kenaikan F1 berasal dari precision (FP 7 → 0), gambar benar justru 44 → 42. Pergeseran per kelas (Viral Disease +19, Brown Rust +10, Banded Chlorosis −12) jauh lebih besar daripada kenaikan total (+8 gambar).
+- Risiko `ColorJitter` pada kelas berwarna tidak terbukti: Yellow Leaf +0,42, Brown Spot 0,00, Brown Rust +0,74.
+- Hasil quick (8 epoch): `E4_geo_color` 95,86% (−0,12), `E4_geo` 96,16% (+0,18), `E4_color` 95,62% (−0,36). Selisih antarvarian tidak terpisah dari derau dan urutan menurut val berbeda dari menurut test, sehingga ablasi quick tidak membuktikan komponen mana yang bekerja.
 
-**Keterbatasan.** 8 epoch, satu seed, pembanding baseline 55 epoch, tanpa uji signifikansi; kelas terkecil 28 gambar di test set (satu gambar = 3,57 poin F1), sehingga selisih F1 kelas kecil di bawah sekitar 4 poin tidak dapat dibedakan dari derau.
+**Keterbatasan.** Satu seed (42) tanpa ulangan, sehingga variasi antar-seed belum terukur dan +0,48 poin tidak dapat dibedakan dari derau; kelas terkecil 28 gambar di test set (satu gambar = 3,57 poin F1); tidak ada uji signifikansi (prediksi per gambar tidak disimpan); hanya `E4_geo_color` yang dijalankan penuh.
 
-**Menjalankan ulang.** Buka notebook di Google Colab (GPU T4). `VARIANT = "all"` dan `MODE = "quick"` menjalankan ketiga varian berurutan (1,78 jam terukur). Untuk hasil sebanding baseline: `VARIANT = "E4_geo_color"`, `MODE = "full"` (±4 jam, `RESUME = True` melanjutkan dari `last.pt`).
+**Menjalankan ulang.** Buka notebook run penuh di Google Colab (GPU T4): `VARIANT = "E4_geo_color"`, `MODE = "full"`, `RESUME = True` melanjutkan dari `last.pt` bila sesi terputus. Durasi terukur 258 dtk/epoch, total 236,7 menit.
 
 **Artefak.**
 
 | Berkas | Isi |
 |---|---|
 | `results/experiments/E4/README.md` | Analisis lengkap E4 |
-| `results/experiments/E4/hasil_{E4_geo_color,E4_geo,E4_color}_quick_seed42.json` | Ringkasan hasil dan riwayat 8 epoch |
-| `results/experiments/E4/history_{...}_quick_seed42.csv` | Riwayat latih |
-| `results/experiments/E4/classification_report_{...}_quick_seed42.txt` | Precision, recall, dan F1 per kelas pada test set |
-| `results/figures/E4/{...}_kurva_dan_confusion_matrix.png`, `{...}_vs_baseline_kurva.png`, `{...}_pratinjau_augmentasi.png` | Kurva, confusion matrix, overlay vs baseline, pratinjau augmentasi |
+| `results/experiments/E4/{hasil,history,classification_report}_E4_geo_color_full_seed42.*` | Run penuh: ringkasan dan riwayat 55 epoch, riwayat latih, F1 per kelas |
+| `results/experiments/E4/{hasil,history,classification_report}_{E4_geo_color,E4_geo,E4_color}_quick_seed42.*` | Run quick tiga varian |
+| `results/figures/E4/E4_geo_color_full_{kurva_dan_confusion_matrix,vs_baseline_kurva}.png` | Run penuh: kurva, confusion matrix, overlay vs baseline |
+| `results/figures/E4/{varian}_quick_*.png`, `{varian}_pratinjau_augmentasi.png` | Run quick dan pratinjau augmentasi |
 | `best.pt` / `last.pt` | Bobot model; disimpan di Google Drive, tidak di-commit |
 
 ## Luaran
