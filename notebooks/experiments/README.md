@@ -13,6 +13,7 @@ Setiap anggota memegang satu eksperimen dengan aturan bersama:
 | E2 | Hyperparameter | `E2/E2_hyperparameter_mobilevit_colab.ipynb` | `results/experiments/E2/` | Selesai (test 95,80%, val 97,06%, ep 41) |
 | E3 | Sampling data | `E3/E3_sampling_data_mobilevit_colab.ipynb` | `results/experiments/E3/` | Selesai, hasil tersedia |
 | E4 | Augmentasi online | `E4/E4_augmentasi_online_mobilevit_colab.ipynb` | `results/experiments/E4/` | Siap dijalankan |
+| E5 | Gabungan E1 (Weighted CE `p=1,0`) + E4 | `E5/E5_gabungan_wce_aug_online_mobilevit_colab.ipynb` | `results/experiments/E5/` | Selesai, hasil tersedia |
 
 Setelah run Colab selesai, salin:
 - `hasil_*.json`, `history_*.csv`, `classification_report_*.txt` → `results/experiments/E{1..4}/`

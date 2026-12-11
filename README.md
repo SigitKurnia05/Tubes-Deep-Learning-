@@ -45,7 +45,7 @@ Tubes-Deep-Learning-/
 ├── data/                   # raw/ dan processed/ (diabaikan git), README unduhan
 ├── notebooks/
 │   ├── 01_baseline_sugarcane_mobilevit_colab.ipynb   # baseline reproduksi paper
-│   └── experiments/        # notebook eksperimen tambahan (1-3)
+│   └── experiments/        # notebook eksperimen tambahan (E1-E5)
 ├── src/                    # kode modular (data, models, training, evaluation)
 ├── configs/                # konfigurasi eksperimen
 ├── results/                # baseline/, experiments/, figures/
@@ -59,7 +59,7 @@ Tubes-Deep-Learning-/
 
 Menjalankan: buka di Google Colab dengan GPU T4, lalu jalankan semua sel dari atas ke bawah. `MODE = "quick"` untuk cek pipeline, `"full"` untuk reproduksi sesuai paper.
 
-## Eksperimen tambahan (E1-E4)
+## Eksperimen tambahan (E1-E4) dan gabungan (E5)
 
 Tujuan: mencoba meningkatkan kinerja baseline. Setiap anggota memegang satu eksperimen dan mengisi kolom `(isi)`.
 
@@ -92,6 +92,7 @@ Catatan untuk pengisi:
 | E2 — AdamW + warmup + cosine + early stopping (seed 42, berhenti ep 41, best-val ep 26) | 95,80% | 99,33% | Tercapai (−0,18 poin vs baseline; macro-F1 95,18%; ep terakhir 95,80%) |
 | E3 — weighted sampling (seed 42, 55 epoch, best-val ep 12) | 95,92% | 99,45% | Tercapai menurut ambang tugas (−0,06 poin vs baseline; macro-F1 95,57%) |
 | E4 — augmentasi online geo+warna (seed 42, 55 epoch, best-val ep 33) | 96,46% | 100,01% | Tercapai (+0,48 poin vs baseline, tepat di bawah ambang klaim 0,5; macro-F1 95,68%; epoch terakhir 96,52%). Angka paper dihitung pada 1.663 gambar uji, kami 1.668 |
+| **E5 — gabungan E1 `p=1,0` + E4** (seed 42, 55 epoch, best-val ep 54) | **96,64%** | 100,20% | Tercapai (**+0,66 poin vs baseline, lolos ambang 0,5**; macro-F1 96,12%; ep terakhir 96,70%) |
 
 ### E1 — Loss function (rincian)
 
@@ -321,6 +322,24 @@ F1 per kelas (best-val), dengan gambar benar dan FP dari classification report:
 
 **Menjalankan ulang.** Buka notebook run penuh di Google Colab (GPU T4): `VARIANT = "E4_geo_color"`, `MODE = "full"`, `RESUME = True` melanjutkan dari `last.pt` bila sesi terputus. Durasi terukur 258 dtk/epoch, total 236,7 menit.
 
+### E5 — Gabungan E1 dan E4 (rincian)
+
+Lokasi: `notebooks/experiments/E5/E5_gabungan_wce_aug_online_mobilevit_colab.ipynb`; hasil dan analisis: [`results/experiments/E5/README.md`](results/experiments/E5/README.md).
+
+**Yang digabung.** Hanya komponen yang menaikkan akurasi test terhadap baseline: weighted CE `p=1,0` (E1, +0,36) dan augmentasi online (E4, +0,48). E1 `p=0,5`, focal loss, E2, dan E3 tidak dipakai karena tidak menaikkan akurasi. Komponen lain tetap sama dengan baseline (seed 42, split 70/15/15, Adam `1e-3` lalu `1e-4`, batch 16).
+
+| Metrik | Baseline | E1 `p=1,0` | E4 | E5 |
+|---|---:|---:|---:|---:|
+| Akurasi test | 95,98% | 96,34% | 96,46% | **96,64%** |
+| Macro-F1 | 95,38% | 95,66% | 95,68% | **96,12%** |
+| Selisih akurasi vs baseline | 0,00 | +0,36 | +0,48 | **+0,66** (11 gambar) |
+
+**Kaveat.**
+- Hanya E5 yang lolos ambang 0,5 poin terhadap baseline. Terhadap E1 `p=1,0` (+0,30) dan E4 (+0,18) selisihnya di bawah ambang, jadi belum dapat dikatakan lebih baik dari keduanya secara pasti.
+- Akurasi E5 melewati angka paper 0,19 poin (sekitar 3 gambar) dengan jumlah gambar uji berbeda (1.668 dan 1.663), sehingga tidak dibaca sebagai melampaui paper.
+- Komponen dipilih berdasarkan hasil test E1 dan E4, jadi angka E5 tidak sepenuhnya bebas dari pemilihan itu. Satu seed, satu run.
+- F1 Banded Chlorosis turun 1,36 poin (recall 100%, precision 75,53%); pola ini mirip E1.
+
 **Artefak.**
 
 | Berkas | Isi |
@@ -330,6 +349,11 @@ F1 per kelas (best-val), dengan gambar benar dan FP dari classification report:
 | `results/experiments/E4/{hasil,history,classification_report}_{E4_geo_color,E4_geo,E4_color}_quick_seed42.*` | Run quick tiga varian |
 | `results/figures/E4/E4_geo_color_full_{kurva_dan_confusion_matrix,vs_baseline_kurva}.png` | Run penuh: kurva, confusion matrix, overlay vs baseline |
 | `results/figures/E4/{varian}_quick_*.png`, `{varian}_pratinjau_augmentasi.png` | Run quick dan pratinjau augmentasi |
+| `results/experiments/E5/README.md` | Analisis lengkap E5 |
+| `results/experiments/E5/hasil_E5_wce_geo_color_full_seed42.json` | Ringkasan hasil dan riwayat 55 epoch |
+| `results/experiments/E5/history_E5_wce_geo_color_full_seed42.csv` | Riwayat latih |
+| `results/experiments/E5/classification_report_E5_wce_geo_color_full_seed42.txt` | Precision, recall, dan F1 per kelas pada test set |
+| `results/figures/E5/` | Kurva dan confusion matrix, overlay vs baseline, pratinjau augmentasi |
 | `best.pt` / `last.pt` | Bobot model; disimpan di Google Drive, tidak di-commit |
 
 ## Luaran
