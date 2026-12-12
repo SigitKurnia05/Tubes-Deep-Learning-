@@ -22,7 +22,7 @@ Akurasi E5 setara 100,20% angka paper. Selisih +0,19 poin terhadap paper sekitar
 
 ## Status Capaian
 
-**TERCAPAI (≥ 95% angka paper) dan lolos aturan tim.** Selisih +0,66 poin terhadap baseline melewati ambang 0,5 poin (sekitar delapan gambar), sehingga boleh disebut perbaikan pada satu seed. Terhadap E1 `p=1,0` selisihnya +0,30 poin dan terhadap E4 +0,18 poin, keduanya di bawah ambang, jadi belum dapat dikatakan lebih baik dari kedua percobaan tunggal itu secara pasti.
+**TERCAPAI (≥ 95% angka paper) dan lolos aturan tim.** Selisih +0,66 poin terhadap baseline melewati ambang 0,5 poin (sekitar delapan gambar), sehingga boleh disebut perbaikan pada satu seed. Terhadap E1 `p=1,0` selisihnya +0,30 poin, terhadap E4 geo+warna +0,18 poin, dan terhadap E4 geo saja +0,24 poin; semuanya di bawah ambang, jadi belum dapat dikatakan lebih baik dari eksperimen tunggal itu secara pasti.
 
 ## Hasil Per Kelas
 
