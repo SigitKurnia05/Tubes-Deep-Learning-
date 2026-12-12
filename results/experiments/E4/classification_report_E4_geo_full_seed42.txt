@@ -1,0 +1,38 @@
+E4_geo | augmentasi online (gpu_v1): {'crop_scale': (0.7, 1.0), 'hflip': 0.5, 'vflip': 0.5, 'jitter': None}
+[terbaik_val ep 46] test acc 96.40% | macro-F1 95.33% | weighted-F1 96.35%
+[epoch_terakhir ep 55] test acc 97.06% | macro-F1 96.14% | weighted-F1 97.03%
+
+                  precision    recall  f1-score   support
+
+Banded Chlorosis     0.9286    0.7324    0.8189        71
+      Brown Rust     0.9409    0.9502    0.9455       201
+      Brown Spot     0.9764    0.9851    0.9807       336
+      Dried leaf     0.9918    0.9918    0.9918       122
+    Grassy shoot     1.0000    1.0000    1.0000        52
+         Healthy     0.9856    0.9763    0.9810       211
+    Pokkah Boeng     0.9032    1.0000    0.9492        28
+        Sett Rot     0.9899    1.0000    0.9949        98
+            Smut     0.8824    0.9574    0.9184        47
+   Viral Disease     0.9096    0.9527    0.9306       169
+     Yellow Leaf     0.9818    0.9700    0.9758       333
+
+        accuracy                         0.9640      1668
+       macro avg     0.9537    0.9560    0.9533      1668
+    weighted avg     0.9643    0.9640    0.9635      1668
+
+Selisih vs baseline (95.98%): +0.42 poin
+Akurasi test 96.40% vs paper 96.45% -> capaian 99.95% => TERCAPAI (>=95%)
+
+F1 per kelas (E4 vs Baseline vs Paper):
+           kelas  E4_F1  Base_F1  d_Base  Paper_F1   prec    rec   n warna
+Banded Chlorosis  81.89    87.42   -5.53     83.78  92.86  73.24  71    ya
+            Smut  91.84    89.80    2.04     96.84  88.24  95.74  47      
+   Viral Disease  93.06    90.74    2.32     93.21  90.96  95.27 169      
+      Brown Rust  94.55    94.33    0.22     95.09  94.09  95.02 201    ya
+         Healthy  98.10    96.52    1.58     99.29  98.56  97.63 211      
+    Pokkah Boeng  94.92    96.55   -1.63    100.00  90.32 100.00  28      
+     Yellow Leaf  97.58    97.32    0.26     96.73  98.18  97.00 333    ya
+      Brown Spot  98.07    97.77    0.30     98.07  97.64  98.51 336    ya
+      Dried leaf  99.18    98.76    0.42     95.58  99.18  99.18 122      
+    Grassy shoot 100.00   100.00    0.00     99.03 100.00 100.00  52      
+        Sett Rot  99.49   100.00   -0.51    100.00  98.99 100.00  98      
