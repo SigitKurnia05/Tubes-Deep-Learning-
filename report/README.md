@@ -36,7 +36,7 @@ Berkas `.doc` asli disalin apa adanya ke repositori ini sebagai acuan. Hak cipta
 | Bagian *Video Link at Youtube* dan *Acknowledgment* tanpa nomor | `\section*` |
 | Referensi bernomor dalam kurung siku | `thebibliography` dengan `\cite` |
 | Bagian *Pernyataan* bebas plagiasi | `\section*{Pernyataan}`, kalimat diubah ke bentuk "kami" |
-| Footer berisi nama mata kuliah | `\cfoot`, diubah ke "IF25-40401 Pembelajaran Mendalam, Semester Ganjil Tahun 2026/2027" |
+| Footer berisi nama mata kuliah | `\cfoot`, diubah ke "Laporan Tugas Besar IF25-40401 Pembelajaran Mendalam, Semester Ganjil Tahun 2026/2027" |
 
 Penyesuaian dari template asli (perlu dicek anggota):
 - Afiliasi diganti dari ITB ke ITERA (Fakultas Teknologi Industri), dan ditambah kelas serta nama kelompok.

@@ -16,10 +16,10 @@
 | `hasil_E1_wce_p1.0_full_seed42.json`, `hasil_E1_wce_p0.5_full_seed42.json` | Ringkasan hasil, bobot kelas, perbandingan per kelas, dan riwayat 55 epoch |
 | `history_E1_wce_p1.0_full_seed42.csv`, `history_E1_wce_p0.5_full_seed42.csv` | Riwayat latih (epoch, lr, train/val loss dan acc, detik) |
 | `classification_report_E1_wce_p1.0_full_seed42.txt`, `classification_report_E1_wce_p0.5_full_seed42.txt` | Precision, recall, dan F1 per kelas pada test set |
-| `../../figures/E1/E1_wce_p1.0_kurva_dan_confusion_matrix.png` | Kurva latih dan confusion matrix (p1.0) |
-| `../../figures/E1/E1_wce_p0.5_kurva_dan_confusion_matrix.png` | Kurva latih dan confusion matrix (p0.5) |
+| `../../figures/E1/E1_wce_p1.0_kurva_dan_confusion_matrix.png`, `E1_wce_p1.0_vs_baseline_kurva.png` | Kurva latih, confusion matrix, dan overlay melawan baseline (p1.0) |
+| `../../figures/E1/E1_wce_p0.5_kurva_dan_confusion_matrix.png`, `E1_wce_p0.5_vs_baseline_kurva.png` | Kurva latih, confusion matrix, dan overlay melawan baseline (p0.5) |
 | `hasil_E1_focal_g2.0_full_seed42.json`, `history_E1_focal_g2.0_full_seed42.csv`, `classification_report_E1_focal_g2.0_full_seed42.txt` | Ringkasan hasil (tanpa bobot kelas), riwayat latih, dan laporan per kelas untuk focal loss |
-| `../../figures/E1/E1_focal_g2.0_kurva_dan_confusion_matrix.png` | Kurva latih dan confusion matrix (focal) |
+| `../../figures/E1/E1_focal_g2.0_kurva_dan_confusion_matrix.png`, `E1_focal_g2.0_vs_baseline_kurva.png` | Kurva latih, confusion matrix, dan overlay melawan baseline (focal) |
 
 > Bobot model (`best.pt` / `last.pt`) disimpan di Google Drive (`sugarcane_mobilevit/ckpt_E1_weighted_CE_p1.0_full_seed42/`, `..._p0.5_...`, dan `ckpt_E1c_focal_loss_g2.0_full_seed42/`) dan tidak di-commit (`.gitignore`).
 

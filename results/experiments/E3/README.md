@@ -69,7 +69,7 @@ Hasil hanya berasal dari satu seed. Jumlah sampel uji kelas minoritas kecil, seh
 | `classification_report_e3_sampling_seed42.txt` | Precision, recall, dan F1 per kelas pada test set |
 | `prediksi_test.csv` | Label sebenarnya dan prediksi checkpoint terbaik pada 1.668 gambar uji |
 | `best.pt` / `last.pt` | Bobot model terbaik menurut validasi dan checkpoint epoch terakhir; diabaikan Git |
-| `../../figures/E3_kurva_dan_confusion_matrix.png` | Kurva latih dan confusion matrix |
+| `../../figures/E3/E3_kurva_dan_confusion_matrix.png`, `E3_vs_baseline_kurva.png` | Kurva latih, confusion matrix, dan overlay melawan baseline |
 
 > Bobot model (`best.pt` / `last.pt`) disimpan di Google Drive dan tidak di-commit (`.gitignore`).
 

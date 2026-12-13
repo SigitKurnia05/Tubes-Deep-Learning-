@@ -133,7 +133,7 @@ Lokasi: `notebooks/experiments/E1/` (`E1_loss_function_wce_p1.0_mobilevit_colab.
 | `results/experiments/E1/hasil_E1_{wce_p1.0,wce_p0.5,focal_g2.0}_full_seed42.json` | Ringkasan hasil dan riwayat 55 epoch |
 | `results/experiments/E1/history_E1_{wce_p1.0,wce_p0.5,focal_g2.0}_full_seed42.csv` | Riwayat latih |
 | `results/experiments/E1/classification_report_E1_{wce_p1.0,wce_p0.5,focal_g2.0}_full_seed42.txt` | Precision, recall, dan F1 per kelas pada test set |
-| `results/figures/E1/E1_{wce_p1.0,wce_p0.5,focal_g2.0}_kurva_dan_confusion_matrix.png` | Kurva latih dan confusion matrix |
+| `results/figures/E1/E1_{wce_p1.0,wce_p0.5,focal_g2.0}_{kurva_dan_confusion_matrix,vs_baseline_kurva}.png` | Kurva latih, confusion matrix, dan overlay melawan baseline |
 | `best.pt` / `last.pt` | Bobot model; disimpan di Google Drive, tidak di-commit |
 
 ### E2 — Hyperparameter (rincian)
@@ -265,7 +265,7 @@ F1 per kelas pada test set (best-val), dengan TP dan FP yang dihitung ulang dari
 | `results/experiments/E3/history_e3_sampling_seed42.csv` | Riwayat latih (epoch, lr, train/val loss dan acc, detik) |
 | `results/experiments/E3/classification_report_e3_sampling_seed42.txt` | Precision, recall, dan F1 per kelas pada test set |
 | `results/experiments/E3/prediksi_test.csv` | Label sebenarnya dan prediksi pada 1.668 gambar uji |
-| `results/figures/E3_kurva_dan_confusion_matrix.png` | Kurva latih dan confusion matrix |
+| `results/figures/E3/E3_kurva_dan_confusion_matrix.png`, `E3_vs_baseline_kurva.png` | Kurva latih, confusion matrix, dan overlay melawan baseline |
 | `best.pt` / `last.pt` | Bobot model; disimpan di Google Drive, tidak di-commit |
 
 ### E4 — Augmentasi online (rincian)
