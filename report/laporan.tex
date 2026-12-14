@@ -270,7 +270,7 @@ Keterbatasan utama berasal dari proses pembuangan 110 gambar kelas \textit{Pokka
 Reimplementasi MobileViT-v2-100 pada satu \textit{seed} menghasilkan akurasi uji 95,98\%, atau 99,52\% dari capaian makalah rujukan, sehingga memenuhi syarat minimal tugas. Dari empat percobaan satu komponen, belum ada yang menembus batas kenaikan 0,5 poin. \textit{Weighted} CE ($p=1$) hanya naik $+0{,}36$ poin dan augmentasi \textit{online} naik $+0{,}42$ sampai $+0{,}48$ poin, sedangkan varian $p=0{,}5$, \textit{focal loss}, ubahan \textit{hyperparameter} (E2), serta \textit{sampling} data (E3) tidak menaikkan akurasi. Penggabungan \textit{weighted} CE ($p=1$) dan augmentasi \textit{online} pada E5 menghasilkan akurasi uji 96,64\% dan \textit{macro-F1} 96,12\% ($+0{,}66$ poin atau 11 gambar), melampaui batas perbaikan pada satu \textit{seed} dan mendekati angka makalah rujukan. Kendala yang belum teratasi adalah turunnya F1 \textit{Banded Chlorosis} pada seluruh eksperimen, baik di sisi \textit{recall} pada E4 (bukan disebabkan oleh \textit{jitter} warna) maupun di sisi \textit{precision} pada E1, E2, E3, dan E5. Ke depannya, pengujian pada beberapa \textit{seed} perlu dilakukan untuk melihat kestabilan selisih, disertai penyesuaian bobot kelas yang lebih rendah khusus bagi \textit{Banded Chlorosis}.
 
 \section*{Video Link at Youtube}
-\isi{tautan video YouTube, maksimal 15 menit}
+https://youtu.be/q4rNif3qQmE
 
 \begin{thebibliography}{00}
 \bibitem{paper} M. Franco-Hern\'andez, V. Mej\'ia-Dom\'inguez, and Y. Rodr\'iguez-Gallo, ``Benchmarking vision transformers and convolutional networks for sugarcane leaf disease classification on a consolidated multi-source dataset,'' \textit{Neural Comput.\ Appl.}, vol.~38, art.~782, 2026, doi: 10.1007/s00521-026-12536-8.
