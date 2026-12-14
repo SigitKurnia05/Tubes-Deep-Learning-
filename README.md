@@ -152,7 +152,7 @@ Lokasi: `notebooks/experiments/E2/E2_hyperparameter_mobilevit_colab.ipynb`; hasi
 | Weighted-F1 (best-val) | 95,98% | 95,85% | −0,13 |
 | Akurasi validasi puncak | 96,70% | 97,06% | +0,36 (+6 gambar) |
 | `val_loss` minimum | 0,0974 (ep 4) | 0,0868 (ep 22) | −0,0106 |
-| Simpangan baku akurasi validasi ep 4–41 | 0,40% | 0,29% | −0,11 |
+| Simpangan baku akurasi validasi ep 4–41 | 0,41% | 0,29% | −0,12 |
 | Rasio `val_loss/train_loss` ep 26 / ep 41 | 2,17x / 4,04x | 2,51x / 8,40x | lebih besar |
 | Epoch berjalan, waktu GPU T4 | 55, 213,6 menit | 41, 161,1 menit | −24,6% |
 | F1 Banded Chlorosis (precision) | 87,42 (82,50) | 85,00 (76,40) | −2,42 |
@@ -350,9 +350,9 @@ Lokasi: `notebooks/experiments/E5/E5_gabungan_wce_aug_online_mobilevit_colab.ipy
 | Berkas | Isi |
 |---|---|
 | `results/experiments/E4/README.md` | Analisis lengkap E4 |
-| `results/experiments/E4/{hasil,history,classification_report}_E4_geo_color_full_seed42.*` | Run penuh: ringkasan dan riwayat 55 epoch, riwayat latih, F1 per kelas |
+| `results/experiments/E4/{hasil,history,classification_report}_{E4_geo_color,E4_geo}_full_seed42.*` | Dua run penuh (geo+warna & geo saja): ringkasan dan riwayat 55 epoch, riwayat latih, F1 per kelas |
 | `results/experiments/E4/{hasil,history,classification_report}_{E4_geo_color,E4_geo,E4_color}_quick_seed42.*` | Run quick tiga varian |
-| `results/figures/E4/E4_geo_color_full_{kurva_dan_confusion_matrix,vs_baseline_kurva}.png` | Run penuh: kurva, confusion matrix, overlay vs baseline |
+| `results/figures/E4/{E4_geo_color,E4_geo}_full_{kurva_dan_confusion_matrix,vs_baseline_kurva}.png` | Dua run penuh: kurva, confusion matrix, overlay vs baseline |
 | `results/figures/E4/{varian}_quick_*.png`, `{varian}_pratinjau_augmentasi.png` | Run quick dan pratinjau augmentasi |
 | `results/experiments/E5/README.md` | Analisis lengkap E5 |
 | `results/experiments/E5/hasil_E5_wce_geo_color_full_seed42.json` | Ringkasan hasil dan riwayat 55 epoch |
@@ -366,7 +366,7 @@ Lokasi: `notebooks/experiments/E5/E5_gabungan_wce_aug_online_mobilevit_colab.ipy
 - [ ] Repositori GitHub (tag `v1.0`)
 - [ ] Laporan IEEE 4-6 halaman (`report/`)
 - [ ] Video YouTube maks. 15 menit: (tautan)
-- [ ] Slide presentasi (`docs/slides/`)
+- [x] Slide presentasi (`docs/slides/Presentasi_Final_NeuroTom.pptx`)
 
 ## Jadwal
 

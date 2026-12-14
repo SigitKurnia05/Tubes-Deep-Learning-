@@ -60,4 +60,4 @@ Persyaratan dari template yang perlu diingat:
 - Singkatan didefinisikan saat pertama muncul.
 - Tabel dan gambar diletakkan di atas atau bawah kolom, dan dirujuk di teks sebelum muncul.
 - Pernyataan bebas plagiasi diisi kota dan tanggal, lalu ditandatangani anggota. Pastikan isinya benar sebelum ditandatangani.
-- Panjang akhir 4 sampai 6 halaman (draf kerangka saat ini baru 3 halaman karena bagian eksperimen belum diisi).
+- Panjang akhir 4 sampai 6 halaman (saat ini sudah 6 halaman sesuai batas).
