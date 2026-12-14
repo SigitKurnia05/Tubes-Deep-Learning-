@@ -45,7 +45,7 @@
 
 \begin{document}
 
-\title{Reimplementasi MobileViT-v2 untuk Klasifikasi Penyakit Daun Tebu pada Dataset Gabungan Tiga Sumber dan Eksperimen Peningkatan Kinerja}
+\title{Reimplementasi MobileViT-v2 untuk Klasifikasi Penyakit Daun Tebu pada \textit{Dataset} Gabungan Tiga Sumber dan Eksperimen Peningkatan Kinerja}
 
 \author{
 \IEEEauthorblockN{
@@ -65,31 +65,31 @@ sigit.123140033@student.itera.ac.id, muhammad.123140050@student.itera.ac.id}
 \thispagestyle{fancy}
 
 \begin{abstract}
-Penelitian ini mereproduksi hasil Franco-Hern\'andez dkk. dalam mengklasifikasikan 11 kelas penyakit daun tebu memakai model MobileViT-v2-100 pada 11.120 gambar gabungan dari tiga dataset publik. Pada makalah rujukan, akurasi uji yang dilaporkan sebesar 96,45 persen. Reimplementasi dengan PyTorch dan \textit{library} timm pada satu seed menghasilkan akurasi uji 95,98 persen dan macro-F1 95,38 persen, atau 99,52 persen dari angka makalah rujukan. Kami juga menjalankan empat eksperimen lanjutan berupa perubahan fungsi loss, pengaturan hyperparameter, sampling data, dan augmentasi online. Fungsi loss berbobot dan augmentasi online menaikkan akurasi uji sebesar 0,36 dan 0,48 poin, tetapi belum melewati ambang 0,5 poin. Pengaturan hyperparameter dan sampling data justru tidak menaikkan akurasi. Saat fungsi loss berbobot dan augmentasi online digabung, akurasi uji naik menjadi 96,64 persen dengan macro-F1 96,12 persen, atau 0,66 poin di atas baseline pada seed yang sama.
+Penelitian ini mereproduksi hasil Franco-Hern\'andez dkk. dalam mengklasifikasikan 11 kelas penyakit daun tebu memakai model MobileViT-v2-100 pada 11.120 gambar gabungan dari tiga \textit{dataset} publik. Pada makalah rujukan, akurasi uji yang dilaporkan sebesar 96,45 persen. Reimplementasi dengan PyTorch dan \textit{library} timm pada satu \textit{seed} menghasilkan akurasi uji 95,98 persen dan \textit{macro-F1} 95,38 persen, atau 99,52 persen dari angka makalah rujukan. Kami juga menjalankan empat eksperimen lanjutan berupa perubahan fungsi \textit{loss}, pengaturan \textit{hyperparameter}, \textit{sampling} data, dan augmentasi \textit{online}. Fungsi \textit{loss} berbobot dan augmentasi \textit{online} menaikkan akurasi uji sebesar 0,36 dan 0,48 poin, tetapi belum melewati ambang 0,5 poin. Pengaturan \textit{hyperparameter} dan \textit{sampling} data justru tidak menaikkan akurasi. Saat fungsi \textit{loss} berbobot dan augmentasi \textit{online} digabung, akurasi uji naik menjadi 96,64 persen dengan \textit{macro-F1} 96,12 persen, atau 0,66 poin di atas \textit{baseline} pada \textit{seed} yang sama.
 \end{abstract}
 
 \begin{IEEEkeywords}
-penyakit daun tebu, MobileViT-v2, transfer learning, reproduksi makalah
+penyakit daun tebu, MobileViT-v2, \textit{transfer learning}, reproduksi makalah
 \end{IEEEkeywords}
 
 \section{Pendahuluan}
-Serangan penyakit pada daun dapat menurunkan produksi tebu, sedangkan pemeriksaan langsung di lapangan memakan waktu dan bergantung pada pengalaman pengamat. Untuk membantu identifikasi otomatis, Franco-Hern\'andez dkk. \cite{paper} membandingkan sepuluh arsitektur jaringan saraf pada 11 kelas penyakit daun tebu dan mendapatkan akurasi tertinggi lewat MobileViT-v2-100 \cite{mobilevitv2}. Dalam tugas ini, kami mereproduksi pelatihan MobileViT-v2-100 pada dataset gabungan yang sama lalu memeriksa seberapa dekat hasilnya dengan angka makalah rujukan. Setelah baseline terbentuk, kami menguji empat perubahan terpisah pada fungsi loss, hyperparameter, sampling data, dan augmentasi online (E1 sampai E4), lalu menggabungkan hasil terbaiknya pada E5. Kode dan hasil eksperimen disimpan di repositori proyek\footnote{\url{https://github.com/SigitKurnia05/Tubes-Deep-Learning-}}.
+Serangan penyakit pada daun dapat menurunkan produksi tebu, sedangkan pemeriksaan langsung di lapangan memakan waktu dan bergantung pada pengalaman pengamat. Untuk membantu identifikasi otomatis, Franco-Hern\'andez dkk. \cite{paper} membandingkan sepuluh arsitektur jaringan saraf pada 11 kelas penyakit daun tebu dan mendapatkan akurasi tertinggi lewat MobileViT-v2-100 \cite{mobilevitv2}. Dalam tugas ini, kami mereproduksi pelatihan MobileViT-v2-100 pada \textit{dataset} gabungan yang sama lalu memeriksa seberapa dekat hasilnya dengan angka makalah rujukan. Setelah \textit{baseline} terbentuk, kami menguji empat perubahan terpisah pada fungsi \textit{loss}, \textit{hyperparameter}, \textit{sampling} data, dan augmentasi \textit{online} (E1 sampai E4), lalu menggabungkan hasil terbaiknya pada E5. Kode dan hasil eksperimen disimpan di repositori proyek\footnote{\url{https://github.com/SigitKurnia05/Tubes-Deep-Learning-}}.
 
 \section{Makalah Rujukan}
-Makalah rujukan \cite{paper} menggabungkan tiga dataset dari Mendeley Data \cite{d1,d2,d3} menjadi 11.120 gambar setelah membuang 110 gambar Pokkah Boeng yang salah label. Seluruh gambar diubah ukurannya ke 256$\times$256 untuk masukan MobileViT-v2. Data uji sebesar 15\% dipisahkan lebih awal sebelum augmentasi diterapkan pada sisa data, dengan proporsi akhir latih, validasi, dan uji sebesar 70/15/15. Model dengan bobot awal ImageNet dilatih memakai optimizer Adam \cite{adam}, ukuran batch 16, serta learning rate $10^{-3}$ selama 50 epoch yang dilanjutkan $10^{-4}$ selama 5 epoch. Pada 1.663 gambar uji, makalah tersebut melaporkan akurasi 96,45\%, macro-F1 96,15\%, dan weighted-F1 96,46\%.
+Makalah rujukan \cite{paper} menggabungkan tiga \textit{dataset} dari Mendeley Data \cite{d1,d2,d3} menjadi 11.120 gambar setelah membuang 110 gambar \textit{Pokkah Boeng} yang salah label. Seluruh gambar diubah ukurannya ke 256$\times$256 untuk masukan MobileViT-v2. Data uji sebesar 15\% dipisahkan lebih awal sebelum augmentasi diterapkan pada sisa data, dengan proporsi akhir latih, validasi, dan uji sebesar 70/15/15. Model dengan bobot awal ImageNet dilatih memakai \textit{optimizer} Adam \cite{adam}, ukuran \textit{batch} 16, serta \textit{learning rate} $10^{-3}$ selama 50 \textit{epoch} yang dilanjutkan $10^{-4}$ selama 5 \textit{epoch}. Pada 1.663 gambar uji, makalah tersebut melaporkan akurasi 96,45\%, \textit{macro-F1} 96,15\%, dan \textit{weighted-F1} 96,46\%.
 
 \section{Metodologi Reimplementasi}
 \subsection{Data dan Pra-pemrosesan}
-Tiga dataset digabung ke 11 kelas dengan jumlah per kelas yang cocok persis dengan Tabel 3 makalah rujukan (total 11.120 gambar). Pemetaan dataset ketiga (Mosaic ke Viral Disease dan RedRot ke Brown Spot) kami simpulkan dari kecocokan jumlah gambar karena tidak ditulis di teks makalah. Sebanyak 110 gambar pertama kelas Pokkah Boeng pada dataset utama dibuang menurut urutan nama berkas karena makalah tidak merinci berkas mana yang dihapus. Seluruh gambar diubah ke 256$\times$256 memakai \texttt{cv2.resize}. Data uji (15\%, 1.668 gambar) dipisah lebih dulu secara stratified dengan seed 42, lalu sisanya dibagi menjadi data latih (7.784) dan validasi (1.668). Data latih diaugmentasi offline memakai empat transformasi, yakni rotasi $\pm15^\circ$, equalisasi histogram pada kanal Y, noise Gaussian, dan filter varians lokal 3$\times$3, sehingga jumlahnya menjadi 38.920 gambar. Data validasi dan uji dibiarkan tanpa augmentasi.
+Tiga \textit{dataset} digabung ke 11 kelas dengan jumlah per kelas yang cocok persis dengan Tabel 3 makalah rujukan (total 11.120 gambar). Pemetaan \textit{dataset} ketiga (\textit{Mosaic} ke \textit{Viral Disease} dan \textit{RedRot} ke \textit{Brown Spot}) kami simpulkan dari kecocokan jumlah gambar karena tidak ditulis di teks makalah. Sebanyak 110 gambar pertama kelas \textit{Pokkah Boeng} pada \textit{dataset} utama dibuang menurut urutan nama berkas karena makalah tidak merinci berkas mana yang dihapus. Seluruh gambar diubah ke 256$\times$256 memakai \texttt{cv2.resize}. Data uji (15\%, 1.668 gambar) dipisah lebih dulu secara \textit{stratified} dengan \textit{seed} 42, lalu sisanya dibagi menjadi data latih (7.784) dan validasi (1.668). Data latih diaugmentasi \textit{offline} memakai empat transformasi, yakni rotasi $\pm15^\circ$, equalisasi histogram pada kanal Y, \textit{noise} Gaussian, dan filter varians lokal 3$\times$3, sehingga jumlahnya menjadi 38.920 gambar. Data validasi dan uji dibiarkan tanpa augmentasi.
 
 \subsection{Model}
 Kami memakai \texttt{mobilevitv2\_100.cvnets\_in1k} dari \textit{library} timm \cite{timm} dengan bobot awal ImageNet dan lapisan klasifikasi 11 kelas (4,39 juta parameter). Nilai piksel dinormalisasi ke rentang $[0,1]$.
 
 \subsection{Pelatihan dan Protokol}
-Pelatihan memakai fungsi loss cross-entropy, optimizer Adam dengan batch 16, learning rate $10^{-3}$ selama 50 epoch lalu $10^{-4}$ selama 5 epoch (total 55 epoch), serta mixed precision pada GPU Colab T4. Checkpoint terbaik diambil berdasarkan akurasi validasi lalu dievaluasi sekali pada test set, disertai pencatatan hasil epoch terakhir. Eksperimen E1 sampai E4 memakai pembagian data dan seed yang sama dengan baseline dengan mengubah satu komponen saja pada tiap percobaan.
+Pelatihan memakai fungsi \textit{loss cross-entropy}, \textit{optimizer} Adam dengan \textit{batch} 16, \textit{learning rate} $10^{-3}$ selama 50 \textit{epoch} lalu $10^{-4}$ selama 5 \textit{epoch} (total 55 \textit{epoch}), serta \textit{mixed precision} pada GPU Colab T4. \textit{Checkpoint} terbaik diambil berdasarkan akurasi validasi lalu dievaluasi sekali pada \textit{test set}, disertai pencatatan hasil \textit{epoch} terakhir. Eksperimen E1 sampai E4 memakai pembagian data dan \textit{seed} yang sama dengan \textit{baseline} dengan mengubah satu komponen saja pada tiap percobaan.
 
 \subsection{Eksperimen Tambahan}
-Rincian perubahan tiap percobaan dirangkum pada Tabel~\ref{tab:exp}. Empat percobaan pertama (E1 sampai E4) menguji satu komponen secara terpisah, dengan dua varian augmentasi online yang dijalankan penuh pada E4. Setelah keempatnya selesai, dua komponen yang menaikkan akurasi uji dibanding baseline, yakni E1 ($p=1$) dan E4, digabungkan pada E5. Pengaturan lain yang tidak memberi kenaikan (E1 $p=0{,}5$, \textit{focal loss}, E2, dan E3) tidak ikut digabungkan.
+Rincian perubahan tiap percobaan dirangkum pada Tabel~\ref{tab:exp}. Empat percobaan pertama (E1 sampai E4) menguji satu komponen secara terpisah, dengan dua varian augmentasi \textit{online} yang dijalankan penuh pada E4. Setelah keempatnya selesai, dua komponen yang menaikkan akurasi uji dibanding \textit{baseline}, yakni E1 ($p=1$) dan E4, digabungkan pada E5. Pengaturan lain yang tidak memberi kenaikan (E1 $p=0{,}5$, \textit{focal loss}, E2, dan E3) tidak ikut digabungkan.
 
 \begin{table}[t]
 \caption{Eksperimen tambahan}
@@ -98,40 +98,40 @@ Rincian perubahan tiap percobaan dirangkum pada Tabel~\ref{tab:exp}. Empat perco
 \small
 \begin{tabular}{@{}p{0.6cm}p{1.9cm}p{4.8cm}@{}}
 \toprule
-ID & Kategori & Perubahan terhadap baseline \\
+ID & Kategori & Perubahan terhadap \textit{baseline} \\
 \midrule
-E1 & Loss function & \texttt{CrossEntropyLoss} berbobot kelas $w_c=(N/(K\,n_c))^{p}$ dari data latih untuk $p=1$ (utama) dan $p=0{,}5$ (pembanding), serta \textit{focal loss} ($\gamma=2$, tanpa $\alpha$). Validasi dan uji memakai CE biasa. \\
-E2 & Hyperparameter & \texttt{AdamW} ($lr=3\times10^{-4}$, $wd=10^{-2}$ khusus bobot $\ge$2D), linear warmup 3 epoch, \texttt{CosineAnnealingLR} ke $10^{-6}$, early stopping (patience 15 setelah epoch 25) \\
-E3 & Sampling data & \texttt{WeightedRandomSampler} menggantikan \texttt{shuffle=True} pada data latih dengan bobot kelas $w_c=1/n_c$ ($n_c$ jumlah sampel kelas ke-$c$ setelah augmentasi offline), \texttt{replacement=True}, dan 38.920 sampel per epoch \\
-E4 & Augmentasi online & Tambahan augmentasi online khusus data latih di GPU, meliputi \textit{random resized crop} (skala 0,7 sampai 1,0), \textit{flip} horizontal dan vertikal ($p=0{,}5$), serta \textit{color jitter} (brightness, contrast, saturation 0,2 dan hue 0,02). Tiga varian dibandingkan selama 8 epoch (\textit{quick}), lalu varian validasi terbaik (geometri+warna) dan geometri saja dijalankan penuh 55 epoch. \\
-E5 & Gabungan & Weighted CE $p=1$ (E1) digabung dengan augmentasi online (E4), pengaturan lain sama dengan baseline \\
+E1 & \textit{Loss function} & \texttt{CrossEntropyLoss} berbobot kelas $w_c=(N/(K\,n_c))^{p}$ dari data latih untuk $p=1$ (utama) dan $p=0{,}5$ (pembanding), serta \textit{focal loss} ($\gamma=2$, tanpa $\alpha$). Validasi dan uji memakai CE biasa. \\
+E2 & \textit{Hyperparameter} & \texttt{AdamW} ($lr=3\times10^{-4}$, $wd=10^{-2}$ khusus bobot $\ge$2D), \textit{linear warmup} 3 \textit{epoch}, \texttt{CosineAnnealingLR} ke $10^{-6}$, \textit{early stopping} (\textit{patience} 15 setelah \textit{epoch} 25) \\
+E3 & \textit{Sampling} data & \texttt{WeightedRandomSampler} menggantikan \texttt{shuffle=True} pada data latih dengan bobot kelas $w_c=1/n_c$ ($n_c$ jumlah sampel kelas ke-$c$ setelah augmentasi \textit{offline}), \texttt{replacement=True}, dan 38.920 sampel per \textit{epoch} \\
+E4 & Augmentasi \textit{online} & Tambahan augmentasi \textit{online} khusus data latih di GPU, meliputi \textit{random resized crop} (skala 0,7 sampai 1,0), \textit{flip} horizontal dan vertikal ($p=0{,}5$), serta \textit{color jitter} (\textit{brightness}, \textit{contrast}, \textit{saturation} 0,2 dan \textit{hue} 0,02). Tiga varian dibandingkan selama 8 \textit{epoch} (\textit{quick}), lalu varian validasi terbaik (geometri+warna) dan geometri saja dijalankan penuh 55 \textit{epoch}. \\
+E5 & Gabungan & \textit{Weighted} CE $p=1$ (E1) digabung dengan augmentasi \textit{online} (E4), pengaturan lain sama dengan \textit{baseline} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \section{Hasil dan Pembahasan}
-\subsection{Hasil Baseline}
-Tabel~\ref{tab:main} membandingkan hasil baseline kami dengan makalah rujukan. Checkpoint terbaik berasal dari epoch ke-25 dengan akurasi validasi 96,70\%. Akurasi uji 95,98\% mencapai 99,52\% dari target makalah, melampaui syarat minimal 95\% tugas (91,63\%). Penurunan learning rate ke $10^{-4}$ tidak menaikkan akurasi uji (95,50\% pada epoch ke-55). Kurva pelatihan dan confusion matrix ditampilkan pada Gambar~\ref{fig:curve}, sedangkan F1-score tiap kelas dimuat pada Tabel~\ref{tab:class}.
+\subsection{Hasil \textit{Baseline}}
+Tabel~\ref{tab:main} membandingkan hasil \textit{baseline} kami dengan makalah rujukan. \textit{Checkpoint} terbaik berasal dari \textit{epoch} ke-25 dengan akurasi validasi 96,70\%. Akurasi uji 95,98\% mencapai 99,52\% dari target makalah, melampaui syarat minimal 95\% tugas (91,63\%). Penurunan \textit{learning rate} ke $10^{-4}$ tidak menaikkan akurasi uji (95,50\% pada \textit{epoch} ke-55). Kurva pelatihan dan \textit{confusion matrix} ditampilkan pada Gambar~\ref{fig:curve}, sedangkan \textit{F1-score} tiap kelas dimuat pada Tabel~\ref{tab:class}.
 
 \begin{table}[t]
-\caption{Hasil baseline dibanding makalah rujukan (test set)}
+\caption{Hasil \textit{baseline} dibanding makalah rujukan (\textit{test set})}
 \label{tab:main}
 \centering
 \small
 \begin{tabular}{@{}lccc@{}}
 \toprule
-Metrik & Makalah & Kami (best-val) & Kami (epoch 55) \\
+Metrik & Makalah & Kami (\textit{best-val}) & Kami (\textit{epoch} 55) \\
 \midrule
 Akurasi (\%) & 96,45 & 95,98 & 95,50 \\
-Macro-F1 (\%) & 96,15 & 95,38 & 94,53 \\
-Weighted-F1 (\%) & 96,46 & 95,98 & 95,50 \\
+\textit{Macro-F1} (\%) & 96,15 & 95,38 & 94,53 \\
+\textit{Weighted-F1} (\%) & 96,46 & 95,98 & 95,50 \\
 Gambar uji & 1.663 & 1.668 & 1.668 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \begin{table}[t]
-\caption{F1-score per kelas (\%), baseline kami dan Tabel 6 makalah rujukan}
+\caption{\textit{F1-score} per kelas (\%), \textit{baseline} kami dan Tabel 6 makalah rujukan}
 \label{tab:class}
 \centering
 \small
@@ -139,17 +139,17 @@ Gambar uji & 1.663 & 1.668 & 1.668 \\
 \toprule
 Kelas & Kami & Makalah \\
 \midrule
-Smut & 89,80 & 96,84 \\
-Grassy shoot & 100 & 99,03 \\
-Viral Disease & 90,74 & 93,21 \\
-Yellow Leaf & 97,32 & 96,73 \\
-Brown Spot & 97,77 & 98,07 \\
-Banded Chlorosis & 87,42 & 83,78 \\
-Pokkah Boeng & 96,55 & 100 \\
-Sett Rot & 100 & 100 \\
-Brown Rust & 94,33 & 95,09 \\
-Dried leaf & 98,76 & 95,58 \\
-Healthy & 96,52 & 99,29 \\
+\textit{Smut} & 89,80 & 96,84 \\
+\textit{Grassy shoot} & 100 & 99,03 \\
+\textit{Viral Disease} & 90,74 & 93,21 \\
+\textit{Yellow Leaf} & 97,32 & 96,73 \\
+\textit{Brown Spot} & 97,77 & 98,07 \\
+\textit{Banded Chlorosis} & 87,42 & 83,78 \\
+\textit{Pokkah Boeng} & 96,55 & 100 \\
+\textit{Sett Rot} & 100 & 100 \\
+\textit{Brown Rust} & 94,33 & 95,09 \\
+\textit{Dried leaf} & 98,76 & 95,58 \\
+\textit{Healthy} & 96,52 & 99,29 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -157,31 +157,31 @@ Healthy & 96,52 & 99,29 \\
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.88\textwidth]{figures/baseline_kurva_dan_confusion_matrix.png}
-\caption{Kurva loss dan akurasi per epoch serta confusion matrix ternormalisasi baseline pada test set.}
+\caption{Kurva \textit{loss} dan akurasi per \textit{epoch} serta \textit{confusion matrix} ternormalisasi \textit{baseline} pada \textit{test set}.}
 \label{fig:curve}
 \end{figure*}
 
 \subsection{Analisis Selisih terhadap Makalah Rujukan}
-Selisih akurasi 0,47 poin hanya setara sekitar delapan gambar dari 1.668 data uji, yang wajar muncul akibat perbedaan seed dan pembagian data. Karena pengujian baru berjalan pada satu seed, sebaran hasil antar-seed belum diketahui. Perbedaan paling besar terlihat pada Smut (F1 89,80 dibanding 96,84) dan Pokkah Boeng (96,55 dibanding 100). Kedua kelas ini hanya memiliki 47 dan 28 gambar di test set sehingga satu atau dua kesalahan prediksi langsung menggeser nilai F1 cukup jauh. Cara membuang 110 gambar Pokkah Boeng diduga ikut memengaruhi selisih tersebut. Faktor teknis lain seperti resize offline, pemilihan checkpoint dari validasi, pemakaian mixed precision di GPU, serta selisih lima gambar pada data uji (1.668 dibanding 1.663) juga bisa menyumbang perbedaan kecil. Selisih lima gambar ini hanya muncul dari cara pembulatan saat mengambil 15\% data uji. Fungsi \texttt{train\_test\_split} menjaga total tepat 15\% dari 11.120 gambar (1.668), sedangkan jumlah data uji pada Tabel 6 makalah mengikuti pembulatan ke bawah di tiap kelas (1.663).
+Selisih akurasi 0,47 poin hanya setara sekitar delapan gambar dari 1.668 data uji, yang wajar muncul akibat perbedaan \textit{seed} dan pembagian data. Karena pengujian baru berjalan pada satu \textit{seed}, sebaran hasil antar-\textit{seed} belum diketahui. Perbedaan paling besar terlihat pada \textit{Smut} (F1 89,80 dibanding 96,84) dan \textit{Pokkah Boeng} (96,55 dibanding 100). Kedua kelas ini hanya memiliki 47 dan 28 gambar di \textit{test set} sehingga satu atau dua kesalahan prediksi langsung menggeser nilai F1 cukup jauh. Cara membuang 110 gambar \textit{Pokkah Boeng} diduga ikut memengaruhi selisih tersebut. Faktor teknis lain seperti \textit{resize offline}, pemilihan \textit{checkpoint} dari validasi, pemakaian \textit{mixed precision} di GPU, serta selisih lima gambar pada data uji (1.668 dibanding 1.663) juga bisa menyumbang perbedaan kecil. Selisih lima gambar ini hanya muncul dari cara pembulatan saat mengambil 15\% data uji. Fungsi \texttt{train\_test\_split} menjaga total tepat 15\% dari 11.120 gambar (1.668), sedangkan jumlah data uji pada Tabel 6 makalah mengikuti pembulatan ke bawah di tiap kelas (1.663).
 
 \subsection{Hasil Eksperimen Tambahan}
-Tabel~\ref{tab:expres} merangkum hasil eksperimen tambahan pada test set, Tabel~\ref{tab:weak} membandingkan F1-score lima kelas terlemah di baseline, dan Gambar~\ref{fig:e1cmp} sampai \ref{fig:e5cmp} menampilkan perbandingan kurva latih dan validasi E1 sampai E5 terhadap baseline. Sesuai protokol, hanya selisih minimal 0,5 poin (sekitar delapan gambar) yang kami klaim sebagai perbaikan.
+Tabel~\ref{tab:expres} merangkum hasil eksperimen tambahan pada \textit{test set}, Tabel~\ref{tab:weak} membandingkan \textit{F1-score} lima kelas terlemah di \textit{baseline}, dan Gambar~\ref{fig:e1cmp} sampai \ref{fig:e5cmp} menampilkan perbandingan kurva latih dan validasi E1 sampai E5 terhadap \textit{baseline}. Sesuai protokol, hanya selisih minimal 0,5 poin (sekitar delapan gambar) yang kami klaim sebagai perbaikan.
 
 \begin{table}[t]
-\caption{Ringkasan hasil eksperimen tambahan pada test set (seed 42)}
+\caption{Ringkasan hasil eksperimen tambahan pada \textit{test set} (\textit{seed} 42)}
 \label{tab:expres}
 \centering
 \small
 \begin{tabular}{@{}lcccc@{}}
 \toprule
-Eksperimen & Acc (\%) & Macro-F1 & Ep akhir & $\Delta$ Base \\
+Eksperimen & \textit{Acc} (\%) & \textit{Macro-F1} & \textit{Ep} akhir & $\Delta$ \textit{Base} \\
 \midrule
-Baseline & 95,98 & 95,38 & 95,50 & 0,00 \\
-E1 (Loss, $p=1$) & 96,34 & 95,66 & 95,68 & $+0{,}36$ \\
-E1 (Loss, $p=0{,}5$) & 95,44 & 94,94 & 95,50 & $-0{,}54$ \\
-E1 (Loss, focal) & 95,98 & 95,18 & 95,44 & 0,00 \\
-E2 (Hyperparam.) & 95,80 & 95,18 & 95,80 & $-0{,}18$ \\
-E3 (Sampling) & 95,92 & 95,57 & 95,50 & $-0{,}06$ \\
+\textit{Baseline} & 95,98 & 95,38 & 95,50 & 0,00 \\
+E1 (\textit{Loss}, $p=1$) & 96,34 & 95,66 & 95,68 & $+0{,}36$ \\
+E1 (\textit{Loss}, $p=0{,}5$) & 95,44 & 94,94 & 95,50 & $-0{,}54$ \\
+E1 (\textit{Loss}, \textit{focal}) & 95,98 & 95,18 & 95,44 & 0,00 \\
+E2 (\textit{Hyperparam.}) & 95,80 & 95,18 & 95,80 & $-0{,}18$ \\
+E3 (\textit{Sampling}) & 95,92 & 95,57 & 95,50 & $-0{,}06$ \\
 E4 (Aug., geo+warna) & 96,46 & 95,68 & 96,52 & $+0{,}48$ \\
 E4 (Aug., geo saja) & 96,40 & 95,33 & 97,06 & $+0{,}42$ \\
 E5 (E1 $p=1$ + E4) & 96,64 & 96,12 & 96,70 & $+0{,}66$ \\
@@ -190,20 +190,20 @@ E5 (E1 $p=1$ + E4) & 96,64 & 96,12 & 96,70 & $+0{,}66$ \\
 \end{table}
 
 \begin{table}[t]
-\caption{F1-score (\%) kelas yang lemah di baseline, per eksperimen (varian utama)}
+\caption{\textit{F1-score} (\%) kelas yang lemah di \textit{baseline}, per eksperimen (varian utama)}
 \label{tab:weak}
 \centering
 \footnotesize
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}lcccccc@{}}
 \toprule
-Kelas & Base & E1 & E2 & E3 & E4 & E5 \\
+Kelas & \textit{Base} & E1 & E2 & E3 & E4 & E5 \\
 \midrule
-Banded Chlorosis & 87,42 & 85,03 & 85,00 & 86,59 & 81,82 & 86,06 \\
-Smut & 89,80 & 90,72 & 89,36 & 91,84 & 94,38 & 91,84 \\
-Viral Disease & 90,74 & 91,02 & 89,49 & 90,52 & 93,79 & 93,45 \\
-Brown Rust & 94,33 & 94,63 & 94,90 & 93,75 & 95,07 & 95,36 \\
-Pokkah Boeng & 96,55 & 98,25 & 98,25 & 98,25 & 96,55 & 98,25 \\
+\textit{Banded Chlorosis} & 87,42 & 85,03 & 85,00 & 86,59 & 81,82 & 86,06 \\
+\textit{Smut} & 89,80 & 90,72 & 89,36 & 91,84 & 94,38 & 91,84 \\
+\textit{Viral Disease} & 90,74 & 91,02 & 89,49 & 90,52 & 93,79 & 93,45 \\
+\textit{Brown Rust} & 94,33 & 94,63 & 94,90 & 93,75 & 95,07 & 95,36 \\
+\textit{Pokkah Boeng} & 96,55 & 98,25 & 98,25 & 98,25 & 96,55 & 98,25 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -211,55 +211,55 @@ Pokkah Boeng & 96,55 & 98,25 & 98,25 & 98,25 & 96,55 & 98,25 \\
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.82\textwidth]{figures/E1/E1_wce_p1.0_vs_baseline_kurva.png}
-\caption{Perbandingan \textit{loss}, akurasi validasi, dan selisih akurasi latih dan validasi eksperimen E1 (\textit{weighted} CE, $p=1$) dibanding baseline.}
+\caption{Perbandingan \textit{loss}, akurasi validasi, dan selisih akurasi latih dan validasi eksperimen E1 (\textit{weighted} CE, $p=1$) dibanding \textit{baseline}.}
 \label{fig:e1cmp}
 \end{figure*}
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.82\textwidth]{figures/E2/E2_vs_baseline_kurva.png}
-\caption{Perbandingan kurva \textit{loss}, akurasi validasi, dan rasio \textit{generalization gap} (\texttt{val\_loss}/\texttt{train\_loss}) eksperimen E2 dibanding baseline.}
+\caption{Perbandingan kurva \textit{loss}, akurasi validasi, dan rasio \textit{generalization gap} (\texttt{val\_loss}/\texttt{train\_loss}) eksperimen E2 dibanding \textit{baseline}.}
 \label{fig:e2cmp}
 \end{figure*}
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.82\textwidth]{figures/E3/E3_vs_baseline_kurva.png}
-\caption{Perbandingan \textit{loss}, akurasi validasi, dan selisih akurasi latih dan validasi eksperimen E3 (\textit{weighted sampling}) dibanding baseline.}
+\caption{Perbandingan \textit{loss}, akurasi validasi, dan selisih akurasi latih dan validasi eksperimen E3 (\textit{weighted sampling}) dibanding \textit{baseline}.}
 \label{fig:e3cmp}
 \end{figure*}
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.82\textwidth]{figures/E4/E4_geo_color_full_vs_baseline_kurva.png}
-\caption{Perbandingan \textit{loss}, akurasi validasi, dan selisih akurasi latih dan validasi eksperimen E4 (geometri+warna, 55 epoch) dibanding baseline.}
+\caption{Perbandingan \textit{loss}, akurasi validasi, dan selisih akurasi latih dan validasi eksperimen E4 (geometri+warna, 55 \textit{epoch}) dibanding \textit{baseline}.}
 \label{fig:e4cmp}
 \end{figure*}
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.82\textwidth]{figures/E5/E5_vs_baseline_kurva.png}
-\caption{Perbandingan \textit{loss}, akurasi validasi, dan selisih akurasi latih dan validasi eksperimen E5 (gabungan E1 $p=1$ dan E4) dibanding baseline.}
+\caption{Perbandingan \textit{loss}, akurasi validasi, dan selisih akurasi latih dan validasi eksperimen E5 (gabungan E1 $p=1$ dan E4) dibanding \textit{baseline}.}
 \label{fig:e5cmp}
 \end{figure*}
 
 \subsection{Pembahasan Eksperimen}
 
-\textbf{E1 (Loss function).} Pembobotan kelas dihitung dari data latih memakai rumus $w_c=(N/(K\,n_c))^{p}$. Pada varian utama $p=1$ (perbandingan bobot terbesar dan terkecil sekitar 12 kali), checkpoint terbaik di epoch ke-10 memberi akurasi uji 96,34\% ($+0{,}36$ poin) dan macro-F1 95,66\% ($+0{,}27$ poin), seperti terlihat pada Gambar~\ref{fig:e1cmp}. Selisih tersebut masih di bawah batas 0,5 poin sehingga belum dihitung sebagai perbaikan. Pada baseline, recall kelas minoritas sebenarnya sudah tinggi sehingga pembobotan tidak banyak menaikkan recall lagi. Kenaikan F1 Pokkah Boeng ($+1{,}70$ poin) dan Smut ($+0{,}92$ poin) hanya berasal dari satu gambar yang berubah prediksi. Namun, F1 Banded Chlorosis justru turun 2,39 poin. Recall kelas ini memang mencapai 100\%, tetapi precision merosot dari 82,50\% menjadi 73,96\% karena 25 gambar kelas lain (13 Brown Rust, 7 Brown Spot, 4 Viral Disease, dan 1 Yellow Leaf) salah diprediksi sebagai Banded Chlorosis, naik dari 14 gambar pada baseline. Saat bobot diperhalus ke $p=0{,}5$ (rasio 3,5 kali), masalah ini tetap muncul dengan precision 75,82\% dan 22 false positive dari kelas yang sama. Akurasi ujinya bahkan turun ke 95,44\% ($-0{,}54$ poin) meski epoch terakhir sama dengan baseline (95,50\%), menandakan hasil cukup sensitif pada titik checkpoint. Pada kedua varian berbobot tersebut, Viral Disease masih memiliki recall terendah (86,98\% dan 88,17\%). Sebagai pembanding, \textit{focal loss} ($\gamma=2$, tanpa $\alpha$) menghasilkan akurasi uji sama persis dengan baseline (95,98\%, 67 kesalahan) dengan macro-F1 95,18\% ($-0{,}20$ poin). Recall Viral Disease naik dari 86,98\% ke 90,53\% ($+6$ gambar), tetapi precision ikut turun dari 94,84\% ke 91,62\%, dan Banded Chlorosis tetap melemah ke F1 85,53 (20 false positive). Karena kesalahan Banded Chlorosis berulang pada tiga jenis loss berbeda, penyebab utamanya kemungkinan besar berasal dari kemiripan tampilan daun antar kelas.
+\textbf{E1 (\textit{Loss function}).} Pembobotan kelas dihitung dari data latih memakai rumus $w_c=(N/(K\,n_c))^{p}$. Pada varian utama $p=1$ (perbandingan bobot terbesar dan terkecil sekitar 12 kali), \textit{checkpoint} terbaik di \textit{epoch} ke-10 memberi akurasi uji 96,34\% ($+0{,}36$ poin) dan \textit{macro-F1} 95,66\% ($+0{,}27$ poin), seperti terlihat pada Gambar~\ref{fig:e1cmp}. Selisih tersebut masih di bawah batas 0,5 poin sehingga belum dihitung sebagai perbaikan. Pada \textit{baseline}, \textit{recall} kelas minoritas sebenarnya sudah tinggi sehingga pembobotan tidak banyak menaikkan \textit{recall} lagi. Kenaikan F1 \textit{Pokkah Boeng} ($+1{,}70$ poin) dan \textit{Smut} ($+0{,}92$ poin) hanya berasal dari satu gambar yang berubah prediksi. Namun, F1 \textit{Banded Chlorosis} justru turun 2,39 poin. \textit{Recall} kelas ini memang mencapai 100\%, tetapi \textit{precision} merosot dari 82,50\% menjadi 73,96\% karena 25 gambar kelas lain (13 \textit{Brown Rust}, 7 \textit{Brown Spot}, 4 \textit{Viral Disease}, dan 1 \textit{Yellow Leaf}) salah diprediksi sebagai \textit{Banded Chlorosis}, naik dari 14 gambar pada \textit{baseline}. Saat bobot diperhalus ke $p=0{,}5$ (rasio 3,5 kali), masalah ini tetap muncul dengan \textit{precision} 75,82\% dan 22 \textit{false positive} dari kelas yang sama. Akurasi ujinya bahkan turun ke 95,44\% ($-0{,}54$ poin) meski \textit{epoch} terakhir sama dengan \textit{baseline} (95,50\%), menandakan hasil cukup sensitif pada titik \textit{checkpoint}. Pada kedua varian berbobot tersebut, \textit{Viral Disease} masih memiliki \textit{recall} terendah (86,98\% dan 88,17\%). Sebagai pembanding, \textit{focal loss} ($\gamma=2$, tanpa $\alpha$) menghasilkan akurasi uji sama persis dengan \textit{baseline} (95,98\%, 67 kesalahan) dengan \textit{macro-F1} 95,18\% ($-0{,}20$ poin). \textit{Recall} \textit{Viral Disease} naik dari 86,98\% ke 90,53\% ($+6$ gambar), tetapi \textit{precision} ikut turun dari 94,84\% ke 91,62\%, dan \textit{Banded Chlorosis} tetap melemah ke F1 85,53 (20 \textit{false positive}). Karena kesalahan \textit{Banded Chlorosis} berulang pada tiga jenis \textit{loss} berbeda, penyebab utamanya kemungkinan besar berasal dari kemiripan tampilan daun antar kelas.
 
-\textbf{E2 (Hyperparameter).} Pada baseline, \texttt{val\_loss} sudah menyentuh titik terendah di epoch ke-4 lalu cenderung merangkak naik, akurasi validasi berfluktuasi, dan penurunan learning rate ke $10^{-4}$ tidak mendongkrak akurasi uji. Padahal, hasil ablasi makalah rujukan \cite{paper} mencatat skema learning rate memberi sumbangan 0,69 poin. Kami lalu mengganti pengaturan pelatihan menjadi \texttt{AdamW} \cite{adamw}, \textit{warmup}, \textit{cosine annealing}, dan \textit{early stopping} dengan harapan \textit{overfitting} berkurang, validasi lebih tenang, dan akurasi uji meningkat. Proses latih berhenti di epoch ke-41 dalam waktu 161,1 menit (24,6\% lebih singkat dari baseline), dengan checkpoint terbaik di epoch ke-26 (akurasi validasi tertinggi 97,06\%, sedangkan \texttt{val\_loss} terendah 0,0868 di epoch ke-22). Pada test set, E2 mencatat akurasi 95,80\% (1.598 dari 1.668 benar, atau 99,33\% dari angka makalah) dan macro-F1 95,18\%. Hasil ini turun 0,18 poin (3 gambar) untuk akurasi dan 0,20 poin untuk macro-F1 dibanding baseline, sehingga kenaikan validasi sebesar $+0{,}36$ poin tidak terbawa ke data uji. Efek positif yang terlihat pada satu seed hanya stabilitas validasi, karena simpangan baku akurasi validasi pada epoch 4 sampai 41 turun dari 0,41\% ke 0,29\% dan akurasinya tidak pernah turun di bawah 95,80\% (Gambar~\ref{fig:e2cmp}). Sementara itu, \textit{overfitting} tetap terjadi. Selepas epoch ke-26, \texttt{val\_loss} naik lagi dari 0,087 ke 0,148 ketika akurasi latih mencapai 99,03\%, dan rasio \texttt{val\_loss}/\texttt{train\_loss} E2 melampaui baseline di epoch 26 (2,51 dibanding 2,17) maupun epoch 41 (8,40 dibanding 4,04). \textit{Overfitting} hanya tertunda, kemungkinan karena \textit{weight decay} $10^{-2}$ belum cukup menahan data latih augmentasi offline yang terus berulang setiap epoch. Akurasi epoch terakhir E2 (95,80\%) menyamai checkpoint terbaiknya, tetapi tidak sebanding langsung dengan epoch ke-55 baseline (95,50\%) karena \textit{early stopping} memutus jadwal \textit{cosine} saat learning rate masih $5{,}1\times10^{-5}$. Dilihat per kelas, F1 naik pada Pokkah Boeng ($+1{,}70$), Yellow Leaf ($+0{,}58$), dan Brown Rust ($+0{,}57$), tetapi turun pada Banded Chlorosis ($-2{,}42$, recall 95,77\%, precision 76,40\%, dengan 21 false positive dari kelompok kelas yang sama seperti E1) serta Viral Disease ($-1{,}25$, false positive naik dari 8 menjadi 15). Karena empat pengaturan diubah sekaligus, sumbangan tiap komponen belum bisa dipisahkan tanpa ablasi lanjutan.
+\textbf{E2 (\textit{Hyperparameter}).} Pada \textit{baseline}, \texttt{val\_loss} sudah menyentuh titik terendah di \textit{epoch} ke-4 lalu cenderung merangkak naik, akurasi validasi berfluktuasi, dan penurunan \textit{learning rate} ke $10^{-4}$ tidak mendongkrak akurasi uji. Padahal, hasil ablasi makalah rujukan \cite{paper} mencatat skema \textit{learning rate} memberi sumbangan 0,69 poin. Kami lalu mengganti pengaturan pelatihan menjadi \texttt{AdamW} \cite{adamw}, \textit{warmup}, \textit{cosine annealing}, dan \textit{early stopping} dengan harapan \textit{overfitting} berkurang, validasi lebih tenang, dan akurasi uji meningkat. Proses latih berhenti di \textit{epoch} ke-41 dalam waktu 161,1 menit (24,6\% lebih singkat dari \textit{baseline}), dengan \textit{checkpoint} terbaik di \textit{epoch} ke-26 (akurasi validasi tertinggi 97,06\%, sedangkan \texttt{val\_loss} terendah 0,0868 di \textit{epoch} ke-22). Pada \textit{test set}, E2 mencatat akurasi 95,80\% (1.598 dari 1.668 benar, atau 99,33\% dari angka makalah) dan \textit{macro-F1} 95,18\%. Hasil ini turun 0,18 poin (3 gambar) untuk akurasi dan 0,20 poin untuk \textit{macro-F1} dibanding \textit{baseline}, sehingga kenaikan validasi sebesar $+0{,}36$ poin tidak terbawa ke data uji. Efek positif yang terlihat pada satu \textit{seed} hanya stabilitas validasi, karena simpangan baku akurasi validasi pada \textit{epoch} 4 sampai 41 turun dari 0,41\% ke 0,29\% dan akurasinya tidak pernah turun di bawah 95,80\% (Gambar~\ref{fig:e2cmp}). Sementara itu, \textit{overfitting} tetap terjadi. Selepas \textit{epoch} ke-26, \texttt{val\_loss} naik lagi dari 0,087 ke 0,148 ketika akurasi latih mencapai 99,03\%, dan rasio \texttt{val\_loss}/\texttt{train\_loss} E2 melampaui \textit{baseline} di \textit{epoch} 26 (2,51 dibanding 2,17) maupun \textit{epoch} 41 (8,40 dibanding 4,04). \textit{Overfitting} hanya tertunda, kemungkinan karena \textit{weight decay} $10^{-2}$ belum cukup menahan data latih augmentasi \textit{offline} yang terus berulang setiap \textit{epoch}. Akurasi \textit{epoch} terakhir E2 (95,80\%) menyamai \textit{checkpoint} terbaiknya, tetapi tidak sebanding langsung dengan \textit{epoch} ke-55 \textit{baseline} (95,50\%) karena \textit{early stopping} memutus jadwal \textit{cosine} saat \textit{learning rate} masih $5{,}1\times10^{-5}$. Dilihat per kelas, F1 naik pada \textit{Pokkah Boeng} ($+1{,}70$), \textit{Yellow Leaf} ($+0{,}58$), dan \textit{Brown Rust} ($+0{,}57$), tetapi turun pada \textit{Banded Chlorosis} ($-2{,}42$, \textit{recall} 95,77\%, \textit{precision} 76,40\%, dengan 21 \textit{false positive} dari kelompok kelas yang sama seperti E1) serta \textit{Viral Disease} ($-1{,}25$, \textit{false positive} naik dari 8 menjadi 15). Karena empat pengaturan diubah sekaligus, sumbangan tiap komponen belum bisa dipisahkan tanpa ablasi lanjutan.
 
-\textbf{E3 (Sampling data).} Pengacakan data latih (\texttt{shuffle=True}) diganti memakai \texttt{Weighted\-Random\-Sampler} dengan bobot $w_c=1/n_c$ (\texttt{replacement=True}, 38.920 sampel per epoch) agar kelas minoritas lebih sering masuk ke batch latih dan macro-F1 meningkat. Checkpoint terbaik muncul lebih awal di epoch ke-12 dengan akurasi validasi 96,70\% dan \texttt{val\_loss} 0,1030, sedangkan waktu latih penuh 55 epoch memakan 213,3 menit (Gambar~\ref{fig:e3cmp}). Di test set, E3 mendapat akurasi 95,92\% (1.600 dari 1.668 benar, atau 99,45\% dari angka makalah), macro-F1 95,57\% ($+0{,}19$ poin), weighted-F1 95,96\%, dan akurasi epoch terakhir 95,50\%. Perbedaan $-0{,}06$ poin (1 gambar) masih jauh di bawah batas 0,5 poin sehingga dianggap setara baseline. Kurva validasinya juga lebih bergejolak dengan simpangan baku epoch 4 sampai 55 sebesar 0,61\% dibanding 0,39\% pada baseline, dan jarak akurasi latih ke validasi di akhir pelatihan melebar hingga 3,10 poin. Kelas minoritas seperti Smut ($+2{,}04$ poin ke 91,84\%) dan Pokkah Boeng ($+1{,}70$ poin ke 98,25\%, recall 100\%) memang membaik bersama Yellow Leaf ($+0{,}58$ poin). Meski begitu, F1 Banded Chlorosis turun 0,83 poin (86,59\%) karena pola yang sama seperti E1 dan E2, yakni recall 100\% tetapi precision jatuh ke 76,34\% dengan 22 false positive. Recall Viral Disease juga tetap paling rendah (87,57\%, F1 90,52\%). Pengambilan sampel dengan pengembalian ternyata hanya menolong sebagian kelas jarang tanpa menaikkan skor keseluruhan, sekaligus membuat sampel yang sama bisa terulang dalam satu epoch.
+\textbf{E3 (\textit{Sampling} data).} Pengacakan data latih (\texttt{shuffle=True}) diganti memakai \texttt{Weighted\-Random\-Sampler} dengan bobot $w_c=1/n_c$ (\texttt{replacement=True}, 38.920 sampel per \textit{epoch}) agar kelas minoritas lebih sering masuk ke \textit{batch} latih dan \textit{macro-F1} meningkat. \textit{Checkpoint} terbaik muncul lebih awal di \textit{epoch} ke-12 dengan akurasi validasi 96,70\% dan \texttt{val\_loss} 0,1030, sedangkan waktu latih penuh 55 \textit{epoch} memakan 213,3 menit (Gambar~\ref{fig:e3cmp}). Di \textit{test set}, E3 mendapat akurasi 95,92\% (1.600 dari 1.668 benar, atau 99,45\% dari angka makalah), \textit{macro-F1} 95,57\% ($+0{,}19$ poin), \textit{weighted-F1} 95,96\%, dan akurasi \textit{epoch} terakhir 95,50\%. Perbedaan $-0{,}06$ poin (1 gambar) masih jauh di bawah batas 0,5 poin sehingga dianggap setara \textit{baseline}. Kurva validasinya juga lebih bergejolak dengan simpangan baku \textit{epoch} 4 sampai 55 sebesar 0,61\% dibanding 0,39\% pada \textit{baseline}, dan jarak akurasi latih ke validasi di akhir pelatihan melebar hingga 3,10 poin. Kelas minoritas seperti \textit{Smut} ($+2{,}04$ poin ke 91,84\%) dan \textit{Pokkah Boeng} ($+1{,}70$ poin ke 98,25\%, \textit{recall} 100\%) memang membaik bersama \textit{Yellow Leaf} ($+0{,}58$ poin). Meski begitu, F1 \textit{Banded Chlorosis} turun 0,83 poin (86,59\%) karena pola yang sama seperti E1 dan E2, yakni \textit{recall} 100\% tetapi \textit{precision} jatuh ke 76,34\% dengan 22 \textit{false positive}. \textit{Recall} \textit{Viral Disease} juga tetap paling rendah (87,57\%, F1 90,52\%). Pengambilan sampel dengan pengembalian ternyata hanya menolong sebagian kelas jarang tanpa menaikkan skor keseluruhan, sekaligus membuat sampel yang sama bisa terulang dalam satu \textit{epoch}.
 
-\textbf{E4 (Augmentasi online).} Tiga varian augmentasi diuji singkat selama 8 epoch (\textit{quick}) lebih dulu. Selisih akurasi ujinya berkisar $-0{,}36$ sampai $+0{,}18$ poin dengan peringkat validasi yang tidak sejalan dengan data uji, sehingga tahap ini hanya dipakai memilih kandidat pertama, yaitu geometri+warna (akurasi validasi 96,82\%). Pada pelatihan penuh 55 epoch, geometri+warna mencapai akurasi uji 96,46\% (1.609 dari 1.668 benar, $+0{,}48$ poin) dan macro-F1 95,68\% ($+0{,}30$ poin). Varian geometri saja lalu ikut dijalankan penuh sebagai pembanding untuk memeriksa apakah \textit{color jitter} yang menjatuhkan F1 Banded Chlorosis. Hasilnya mencapai akurasi 96,40\% (1.608 dari 1.668 benar, $+0{,}42$ poin), macro-F1 95,33\% ($-0{,}05$ poin), akurasi epoch terakhir 97,06\%, dan F1 Banded Chlorosis 81,89 dibanding 81,82 pada geometri+warna. Karena hasil tanpa jitter warna turun sama dalamnya (recall 73,24\% dan 76,06\% dibanding 92,96\% pada baseline, sementara precision naik ke 92,86\% dan 88,52\%), dugaan bahwa perubahan warna merusak ciri pita pucat ternyata tidak benar. Penurunan recall tersebut memang muncul dari augmentasi online itu sendiri. Kedua kenaikan akurasi ($+0{,}48$ dan $+0{,}42$ poin, setara 8 dan 7 gambar) masih kurang dari ambang 0,5 poin. Tambahan jitter warna pun nyaris tidak memberi beda (selisih 0,06 poin atau 1 gambar) dengan waktu latih lebih lama, yaitu 258 detik/epoch dibanding 231 detik untuk geometri saja dan 233 detik untuk baseline. Manfaat paling jelas dari E4 justru terlihat pada berkurangnya \textit{overfitting} (Gambar~\ref{fig:e4cmp}). Pada epoch ke-55, rasio \texttt{val\_loss}/\texttt{train\_loss} turun menjadi 3,69 dan 3,07 dari 7,09 di baseline, jarak akurasi latih ke validasi menyempit menjadi 1,26 dan 1,29 poin dari 2,65, dan akurasi validasi mencapai minimal 96,5\% pada 32 dan 26 epoch (baseline hanya 5 epoch). Varian geometri saja bahkan tampak belum selesai konvergen karena \texttt{val\_loss} terendahnya jatuh di epoch terakhir (0,0863) dengan akurasi uji 97,06\%. Angka ini merupakan skor tertinggi di repositori, tetapi tidak dipakai sebagai klaim utama karena tidak mengikuti aturan pemilihan checkpoint validasi. Pada tiap kelas, Smut, Viral Disease, Healthy, dan Brown Rust sama-sama membaik di kedua varian, sedangkan Banded Chlorosis selalu turun di kelima percobaan E4 sebesar 2,86 sampai 5,60 poin F1. Akibatnya, kenaikan akurasi keseluruhan terlihat kecil karena perbaikan beberapa kelas tertahan oleh penurunan kelas ini.
+\textbf{E4 (Augmentasi \textit{online}).} Tiga varian augmentasi diuji singkat selama 8 \textit{epoch} (\textit{quick}) lebih dulu. Selisih akurasi ujinya berkisar $-0{,}36$ sampai $+0{,}18$ poin dengan peringkat validasi yang tidak sejalan dengan data uji, sehingga tahap ini hanya dipakai memilih kandidat pertama, yaitu geometri+warna (akurasi validasi 96,82\%). Pada pelatihan penuh 55 \textit{epoch}, geometri+warna mencapai akurasi uji 96,46\% (1.609 dari 1.668 benar, $+0{,}48$ poin) dan \textit{macro-F1} 95,68\% ($+0{,}30$ poin). Varian geometri saja lalu ikut dijalankan penuh sebagai pembanding untuk memeriksa apakah \textit{color jitter} yang menjatuhkan F1 \textit{Banded Chlorosis}. Hasilnya mencapai akurasi 96,40\% (1.608 dari 1.668 benar, $+0{,}42$ poin), \textit{macro-F1} 95,33\% ($-0{,}05$ poin), akurasi \textit{epoch} terakhir 97,06\%, dan F1 \textit{Banded Chlorosis} 81,89 dibanding 81,82 pada geometri+warna. Karena hasil tanpa \textit{jitter} warna turun sama dalamnya (\textit{recall} 73,24\% dan 76,06\% dibanding 92,96\% pada \textit{baseline}, sementara \textit{precision} naik ke 92,86\% dan 88,52\%), dugaan bahwa perubahan warna merusak ciri pita pucat ternyata tidak benar. Penurunan \textit{recall} tersebut memang muncul dari augmentasi \textit{online} itu sendiri. Kedua kenaikan akurasi ($+0{,}48$ dan $+0{,}42$ poin, setara 8 dan 7 gambar) masih kurang dari ambang 0,5 poin. Tambahan \textit{jitter} warna pun nyaris tidak memberi beda (selisih 0,06 poin atau 1 gambar) dengan waktu latih lebih lama, yaitu 258 detik/\textit{epoch} dibanding 231 detik untuk geometri saja dan 233 detik untuk \textit{baseline}. Manfaat paling jelas dari E4 justru terlihat pada berkurangnya \textit{overfitting} (Gambar~\ref{fig:e4cmp}). Pada \textit{epoch} ke-55, rasio \texttt{val\_loss}/\texttt{train\_loss} turun menjadi 3,69 dan 3,07 dari 7,09 di \textit{baseline}, jarak akurasi latih ke validasi menyempit menjadi 1,26 dan 1,29 poin dari 2,65, dan akurasi validasi mencapai minimal 96,5\% pada 32 dan 26 \textit{epoch} (\textit{baseline} hanya 5 \textit{epoch}). Varian geometri saja bahkan tampak belum selesai konvergen karena \texttt{val\_loss} terendahnya jatuh di \textit{epoch} terakhir (0,0863) dengan akurasi uji 97,06\%. Angka ini merupakan skor tertinggi di repositori, tetapi tidak dipakai sebagai klaim utama karena tidak mengikuti aturan pemilihan \textit{checkpoint} validasi. Pada tiap kelas, \textit{Smut}, \textit{Viral Disease}, \textit{Healthy}, dan \textit{Brown Rust} sama-sama membaik di kedua varian, sedangkan \textit{Banded Chlorosis} selalu turun di kelima percobaan E4 sebesar 2,86 sampai 5,60 poin F1. Akibatnya, kenaikan akurasi keseluruhan terlihat kecil karena perbaikan beberapa kelas tertahan oleh penurunan kelas ini.
 
-\textbf{E5 (Gabungan E1 $p=1$ dan E4).} Saat dua komponen terbaik itu digabung, akurasi uji naik ke 96,64\% (1.612 dari 1.668 benar) dengan macro-F1 96,12\% dan weighted-F1 96,72\%. Kenaikan $+0{,}66$ poin pada akurasi ($+11$ gambar) dan $+0{,}73$ poin pada macro-F1 sudah melampaui batas 0,5 poin sehingga dapat dihitung sebagai perbaikan pada satu seed. Jika disejajarkan dengan makalah rujukan, akurasi E5 lebih tinggi 0,19 poin (sekitar 3 gambar) dengan macro-F1 hampir sama (96,12\% dibanding 96,15\%). Meski begitu, kami tidak mengklaim model ini mengungguli makalah karena ukuran test set berbeda (1.668 dibanding 1.663 gambar). Dibanding masing-masing komponen tunggalnya, yakni E1 ($p=1$), E4 geometri+warna, dan E4 geometri saja, E5 unggul $+0{,}30$, $+0{,}18$, dan $+0{,}24$ poin. Ketiga selisih ini masih di bawah 0,5 poin, tetapi memperlihatkan bahwa penggabungan keduanya tetap bergerak naik dan tidak saling mengganggu. Dari sisi \textit{overfitting}, rasio \texttt{val\_loss}/\texttt{train\_loss} akhir turun menjadi 3,09$\times$ (baseline 7,09$\times$ dan E4 geometri+warna 3,69$\times$), dengan jarak akurasi latih ke validasi 0,96 poin yang menjadi angka terkecil dari seluruh percobaan (Gambar~\ref{fig:e5cmp}). Fluktuasi validasinya memang lebih besar, terlihat dari simpangan baku epoch 4 sampai 55 sebesar 0,95\% dibanding 0,39\% pada baseline, terutama selama learning rate $10^{-3}$. Pada rincian kelas, F1 Smut naik 2,04 poin, Viral Disease 2,71 poin, dan Brown Rust 1,03 poin. Adapun Banded Chlorosis tetap turun 1,36 poin (recall 100\%, precision 75,53\%) mengikuti perilaku E1 karena bobot 2,15 kali mengangkat recall tanpa menaikkan precision. Perlu dicatat bahwa pemilihan E1 dan E4 dilakukan setelah hasil uji keduanya diketahui sehingga rentan terhadap bias seleksi, dan konsistensi kenaikan $+0{,}66$ poin belum diuji pada seed lain.
+\textbf{E5 (Gabungan E1 $p=1$ dan E4).} Saat dua komponen terbaik itu digabung, akurasi uji naik ke 96,64\% (1.612 dari 1.668 benar) dengan \textit{macro-F1} 96,12\% dan \textit{weighted-F1} 96,72\%. Kenaikan $+0{,}66$ poin pada akurasi ($+11$ gambar) dan $+0{,}73$ poin pada \textit{macro-F1} sudah melampaui batas 0,5 poin sehingga dapat dihitung sebagai perbaikan pada satu \textit{seed}. Jika disejajarkan dengan makalah rujukan, akurasi E5 lebih tinggi 0,19 poin (sekitar 3 gambar) dengan \textit{macro-F1} hampir sama (96,12\% dibanding 96,15\%). Meski begitu, kami tidak mengklaim model ini mengungguli makalah karena ukuran \textit{test set} berbeda (1.668 dibanding 1.663 gambar). Dibanding masing-masing komponen tunggalnya, yakni E1 ($p=1$), E4 geometri+warna, dan E4 geometri saja, E5 unggul $+0{,}30$, $+0{,}18$, dan $+0{,}24$ poin. Ketiga selisih ini masih di bawah 0,5 poin, tetapi memperlihatkan bahwa penggabungan keduanya tetap bergerak naik dan tidak saling mengganggu. Dari sisi \textit{overfitting}, rasio \texttt{val\_loss}/\texttt{train\_loss} akhir turun menjadi 3,09$\times$ (\textit{baseline} 7,09$\times$ dan E4 geometri+warna 3,69$\times$), dengan jarak akurasi latih ke validasi 0,96 poin yang menjadi angka terkecil dari seluruh percobaan (Gambar~\ref{fig:e5cmp}). Fluktuasi validasinya memang lebih besar, terlihat dari simpangan baku \textit{epoch} 4 sampai 55 sebesar 0,95\% dibanding 0,39\% pada \textit{baseline}, terutama selama \textit{learning rate} $10^{-3}$. Pada rincian kelas, F1 \textit{Smut} naik 2,04 poin, \textit{Viral Disease} 2,71 poin, dan \textit{Brown Rust} 1,03 poin. Adapun \textit{Banded Chlorosis} tetap turun 1,36 poin (\textit{recall} 100\%, \textit{precision} 75,53\%) mengikuti perilaku E1 karena bobot 2,15 kali mengangkat \textit{recall} tanpa menaikkan \textit{precision}. Perlu dicatat bahwa pemilihan E1 dan E4 dilakukan setelah hasil uji keduanya diketahui sehingga rentan terhadap bias seleksi, dan konsistensi kenaikan $+0{,}66$ poin belum diuji pada \textit{seed} lain.
 
 \subsection{Keterbatasan}
-Keterbatasan utama berasal dari proses pembuangan 110 gambar kelas Pokkah Boeng. Makalah rujukan menyebut gambar tersebut keliru label (sebenarnya Smut) sehingga menyisakan 187 gambar, tetapi tidak mencantumkan daftar nama berkasnya. Supaya langkah praproses tetap bisa diulang, kami menghapus 110 berkas pertama berdasarkan urutan nama tanpa mengecek isi gambarnya satu per satu. Cara ini berisiko membuang gambar Pokkah Boeng yang benar sekaligus menyisakan sebagian gambar salah label, dan dampaknya terhadap selisih F1 Pokkah Boeng serta Smut belum diuji lebih jauh. Di samping itu, seluruh pelatihan baru memakai satu seed (42), sebagian dugaan penyebab kesalahan tiap kelas belum diuji terpisah, pemetaan kelas dataset ketiga hanya diturunkan dari kecocokan jumlah gambar, dan ukuran test set berselisih lima gambar dari makalah (1.668 dibanding 1.663) karena beda cara pembulatan pembagian 15\% per kelas.
+Keterbatasan utama berasal dari proses pembuangan 110 gambar kelas \textit{Pokkah Boeng}. Makalah rujukan menyebut gambar tersebut keliru label (sebenarnya \textit{Smut}) sehingga menyisakan 187 gambar, tetapi tidak mencantumkan daftar nama berkasnya. Supaya langkah praproses tetap bisa diulang, kami menghapus 110 berkas pertama berdasarkan urutan nama tanpa mengecek isi gambarnya satu per satu. Cara ini berisiko membuang gambar \textit{Pokkah Boeng} yang benar sekaligus menyisakan sebagian gambar salah label, dan dampaknya terhadap selisih F1 \textit{Pokkah Boeng} serta \textit{Smut} belum diuji lebih jauh. Di samping itu, seluruh pelatihan baru memakai satu \textit{seed} (42), sebagian dugaan penyebab kesalahan tiap kelas belum diuji terpisah, pemetaan kelas \textit{dataset} ketiga hanya diturunkan dari kecocokan jumlah gambar, dan ukuran \textit{test set} berselisih lima gambar dari makalah (1.668 dibanding 1.663) karena beda cara pembulatan pembagian 15\% per kelas.
 
 \section{Kesimpulan}
-Reimplementasi MobileViT-v2-100 pada satu seed menghasilkan akurasi uji 95,98\%, atau 99,52\% dari capaian makalah rujukan, sehingga memenuhi syarat minimal tugas. Dari empat percobaan satu komponen, belum ada yang menembus batas kenaikan 0,5 poin. Weighted CE ($p=1$) hanya naik $+0{,}36$ poin dan augmentasi online naik $+0{,}42$ sampai $+0{,}48$ poin, sedangkan varian $p=0{,}5$, \textit{focal loss}, ubahan hyperparameter (E2), serta sampling data (E3) tidak menaikkan akurasi. Penggabungan weighted CE ($p=1$) dan augmentasi online pada E5 menghasilkan akurasi uji 96,64\% dan macro-F1 96,12\% ($+0{,}66$ poin atau 11 gambar), melampaui batas perbaikan pada satu seed dan mendekati angka makalah rujukan. Kendala yang belum teratasi adalah turunnya F1 Banded Chlorosis pada seluruh eksperimen, baik di sisi recall pada E4 (bukan disebabkan oleh jitter warna) maupun di sisi precision pada E1, E2, E3, dan E5. Ke depannya, pengujian pada beberapa seed perlu dilakukan untuk melihat kestabilan selisih, disertai penyesuaian bobot kelas yang lebih rendah khusus bagi Banded Chlorosis.
+Reimplementasi MobileViT-v2-100 pada satu \textit{seed} menghasilkan akurasi uji 95,98\%, atau 99,52\% dari capaian makalah rujukan, sehingga memenuhi syarat minimal tugas. Dari empat percobaan satu komponen, belum ada yang menembus batas kenaikan 0,5 poin. \textit{Weighted} CE ($p=1$) hanya naik $+0{,}36$ poin dan augmentasi \textit{online} naik $+0{,}42$ sampai $+0{,}48$ poin, sedangkan varian $p=0{,}5$, \textit{focal loss}, ubahan \textit{hyperparameter} (E2), serta \textit{sampling} data (E3) tidak menaikkan akurasi. Penggabungan \textit{weighted} CE ($p=1$) dan augmentasi \textit{online} pada E5 menghasilkan akurasi uji 96,64\% dan \textit{macro-F1} 96,12\% ($+0{,}66$ poin atau 11 gambar), melampaui batas perbaikan pada satu \textit{seed} dan mendekati angka makalah rujukan. Kendala yang belum teratasi adalah turunnya F1 \textit{Banded Chlorosis} pada seluruh eksperimen, baik di sisi \textit{recall} pada E4 (bukan disebabkan oleh \textit{jitter} warna) maupun di sisi \textit{precision} pada E1, E2, E3, dan E5. Ke depannya, pengujian pada beberapa \textit{seed} perlu dilakukan untuk melihat kestabilan selisih, disertai penyesuaian bobot kelas yang lebih rendah khusus bagi \textit{Banded Chlorosis}.
 
 \section*{Video Link at Youtube}
 \isi{tautan video YouTube, maksimal 15 menit}
@@ -276,7 +276,7 @@ Reimplementasi MobileViT-v2-100 pada satu seed menghasilkan akurasi uji 95,98\%,
 \end{thebibliography}
 
 \section*{Penggunaan Alat Bantu AI}
-Dalam pengerjaan tugas besar ini, tiap anggota memakai alat bantu AI secara terbatas sesuai kebutuhan bagiannya, baik satu alat saja maupun kombinasi dari tiga alat yang digunakan tim, yaitu Claude (Anthropic), Hermes Agent, dan Antigravity. Alat tersebut hanya dipakai untuk membantu penulisan dan perbaikan kode notebook, merapikan bahasa, serta menata format LaTeX. Perancangan eksperimen, pelatihan model di Google Colab, pembacaan hasil, dan kesimpulan dikerjakan serta menjadi tanggung jawab tim. Seluruh angka, tabel, dan grafik pada laporan berasal langsung dari keluaran notebook dan berkas hasil di repositori.
+Dalam pengerjaan tugas besar ini, tiap anggota memakai alat bantu AI secara terbatas sesuai kebutuhan bagiannya, baik satu alat saja maupun kombinasi dari tiga alat yang digunakan tim, yaitu Claude (Anthropic), Hermes Agent, dan Antigravity. Alat tersebut hanya dipakai untuk membantu penulisan dan perbaikan kode \textit{notebook}, merapikan bahasa, serta menata format LaTeX. Perancangan eksperimen, pelatihan model di Google Colab, pembacaan hasil, dan kesimpulan dikerjakan serta menjadi tanggung jawab tim. Seluruh angka, tabel, dan grafik pada laporan berasal langsung dari keluaran \textit{notebook} dan berkas hasil di repositori.
 
 \section*{Pernyataan}
 Dengan ini kami menyatakan bahwa laporan yang kami tulis ini adalah tulisan kami sendiri, bukan saduran, atau terjemahan dari makalah orang lain, dan bukan plagiasi.
