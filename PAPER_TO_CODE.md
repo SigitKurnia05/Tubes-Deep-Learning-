@@ -1,4 +1,4 @@
-﻿# PAPER_TO_CODE: Peta Paper ke Kode
+# PAPER_TO_CODE: Peta Paper ke Kode
 
 **Paper:** Franco-Hernández, Mejía-Domínguez, Rodríguez-Gallo. *Benchmarking vision transformers and convolutional networks for sugarcane leaf disease classification on a consolidated multi-source dataset.* Neural Computing and Applications (2026) 38:782. DOI 10.1007/s00521-026-12536-8
 
@@ -76,7 +76,7 @@
 
 | Ide | Dasar di paper | Hal. | Sel NB | `src/` | PIC |
 |---|---|---|---|---|---|
-| Penanganan ketidakseimbangan kelas (weighted loss, oversampling, focal loss) | Paper mengakui belum dilakukan dan menjadikannya future work | 19 | E1 (`notebooks/experiments/E1/`): sel 5b & 8 (`CrossEntropyLoss(weight=w)` untuk $p=1,0$ & $p=0,5$; `FocalLoss` $\gamma=2$). E3 (`notebooks/experiments/E3/`): sel 6–7 (`WeightedRandomSampler` bobot $1/n_c$) | | Muhammad Fadhilah Akbar (E1), Muhammad Romadhon Santoso (E3) |
+| Penanganan ketidakseimbangan kelas (weighted loss, oversampling, focal loss) | Paper mengakui belum dilakukan dan menjadikannya future work | 19 | E1 (`notebooks/experiments/E1/`): sel 5b & 8 (`CrossEntropyLoss(weight=w)` untuk $p=1,0$ & $p=0,5$; `FocalLoss` $\gamma=2$). E3 (`notebooks/experiments/E3/`): sel 6–7 (`WeightedRandomSampler` bobot $1/n_c$) | | Muhammad Fadhilah Akbar (E1), Muhammad Romadhon S. (E3) |
 | Optimasi pelatihan (optimizer, jadwal LR, weight decay, early stopping) | Ablasi paper: skema LR dua fase +0,69 poin; LODO memakai early stopping patience 10 | 10, 12, 14–15 | E2 (`notebooks/experiments/E2/`): sel 2 (`HP`), sel 6 (jadwal LR), sel 8 (`AdamW` + linear warmup 3 ep + cosine + early stopping) | | Sigit Kurnia Hartawan (E2) |
 | Generalisasi lintas kondisi / pengurangan overfitting (augmentasi online) | LODO hanya 40,87%, 67,74%, 74,82%; paper hanya memakai augmentasi offline | 8, 14–15, 19 | E4 (`notebooks/experiments/E4/`): sel 6–8 (augmentasi online GPU `RandomResizedCrop`, flip H/V, `ColorJitter`; varian geo+warna & geo saja) | | Muhammad Fajri Firdaus (E4) |
 | Gabungan komponen terbaik untuk kelas lemah & akurasi keseluruhan | Kombinasi weighted CE (E1 $p=1,0$) + augmentasi online (E4 geo+warna) | 11–12, 19 | E5 (`notebooks/experiments/E5/`): sel 6–9 (weighted CE $p=1,0$ + augmentasi online geo+warna) | | Tim NeuroTom (E5) |
